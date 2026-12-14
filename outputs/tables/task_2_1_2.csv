@@ -1,0 +1,3 @@
+Group,X,Y,Paired_n,Spearman_rho
+All available pairs,Direct bilirubin,Alkaline phosphatase,583,0.3678176507490481
+Exclude direct above total,Direct bilirubin,Alkaline phosphatase,580,0.36812355582158246

@@ -1,0 +1,362 @@
+---
+title: "Liver Disease in Routine Blood Tests"
+subtitle: "DSAI 307 — Statistical Inference | Zewail City | Fall 2026"
+output:
+  html_document:
+    self_contained: true
+    toc: true
+    toc_float: true
+    code_folding: show
+    theme: cosmo
+---
+
+<style>
+body{color:#142c42;background:#f6f8fa}
+.main-container{background:#fff;padding:28px 36px!important;border-radius:16px}
+h1,h2,h3{font-weight:700;letter-spacing:-.025em}
+.title{max-width:780px;font-size:46px;line-height:1.04}
+h2{margin-top:2em;border-bottom:1px solid #d9e4e9;padding-bottom:.35em}
+h3{margin-top:1.5em;color:#086c70}
+img{border-radius:8px;max-width:100%}
+pre{background:#f0f5f7;border-color:#d9e4e9}
+.table{font-size:13px}
+@media(max-width:650px){.main-container{padding:16px!important}.title{font-size:34px}}
+</style>
+
+## Project information
+
+| Student name | Student ID |
+|---|---|
+| Hossam Elsabbagh | 202202228 |
+| Mohamed Islam | 202201690 |
+| Ammar Ahmed | 202300877 |
+| Abdelrahman Elsayed | 202202049 |
+
+This notebook describes routine blood-test markers in the Indian Liver Patient Dataset, compares two means using Welch inference, and simulates interval coverage from empirical ages. [UCI dataset and DOI](https://doi.org/10.24432/C5D02C).
+
+## Library imports
+
+```{r libraries, message=FALSE, warning=FALSE}
+library(readr)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+knitr::opts_chunk$set(fig.width = 8.4, fig.height = 4.65, dpi = 135,
+                     out.width = "100%", message = FALSE, warning = FALSE)
+root <- if (file.exists("R/load_project.R")) "." else ".."
+source(file.path(root, "R", "load_project.R"))
+source(file.path(root, "R", "project_outputs.R"))
+```
+
+## Data loading
+
+```{r load-data}
+# load_project(root) reads the supplied CSV and returns raw data, cleaned data and diagnostics.
+prepared <- load_project(root)
+data <- prepared$data
+str(prepared$raw)
+head(prepared$raw, 4)
+```
+ 
+## Data understanding
+
+The supplied CSV contains 10 features and one outcome. UCI identifies 416 liver disease cases and 167 other records. Counting raw outcome codes reconciles this class description with code 1 for liver disease and code 2 for no liver disease. The source listing gives 583 instances, while its prose also mentions 584. This notebook uses the supplied 583 records.
+
+```{r dataset-audit}
+table(prepared$raw$Dataset, prepared$raw$Gender, useNA = "ifany")
+knitr::kable(prepared$audit)
+```
+ 
+## Data cleaning
+
+Column names are standardized and the recorded categories become factors. Missing ratios remain missing, with available-case analysis throughout. We flag exact repeated rows and 1.5 IQR extremes and retain them because IDs and retest metadata are unavailable. Cross-field conflicts are examined through a sensitivity analysis for the direct bilirubin question. No records are dropped.
+
+```{r missing-descriptive}
+knitr::kable(prepared$missing)
+# describe_all(data) yields n, arithmetic summaries, IQR flags and moment skewness.
+knitr::kable(describe_all(data), digits = 2)
+```
+ 
+## Data dictionary
+
+```{r dictionary}
+knitr::kable(dictionary)
+```
+ 
+Conventional laboratory units are marked with an asterisk. UCI does not provide assay units or reference ranges. Age is top-coded at 90.
+
+## Exploratory analysis
+
+The shared analyst functions receive the cleaned data and return a named list of figures, tables, methods, and interpretations. The tables use the valid sample size for each calculation.
+
+```{r finding-helpers}
+# The display helper prints the result object returned by explore() or research().
+show_finding <- function(x) {
+  cat("**Objective.** ", x$title, "\n\n", sep = "")
+  cat("**Method.** ", x$method, "\n\n", sep = "")
+  print(knitr::kable(x$table, digits = 3))
+  print(x$plot)
+  cat("\n\n**Why this chart.** ", x$rationale, "\n\n", sep = "")
+  cat("**Result.** ", x$result, "\n\n", sep = "")
+  if (!is.null(x$limitation)) cat("**Limitation.** ", x$limitation, "\n\n", sep = "")
+}
+exploratory <- explore(data)
+findings <- research(data)
+```
+
+### 1.1 Total bilirubin
+
+```{r task-1-1, results='asis'}
+result <- exploratory[["1.1"]]
+show_finding(result)
+```
+
+### 1.2 Age
+
+```{r task-1-2, results='asis'}
+result <- exploratory[["1.2"]]
+show_finding(result)
+```
+
+### 1.3 ALT
+
+```{r task-1-3, results='asis'}
+result <- exploratory[["1.3"]]
+show_finding(result)
+```
+
+### 1.4 Albumin
+
+```{r task-1-4, results='asis'}
+result <- exploratory[["1.4"]]
+show_finding(result)
+```
+
+### 1.5 Disease share
+
+```{r task-1-5, results='asis'}
+result <- exploratory[["1.5"]]
+show_finding(result)
+```
+
+### 1.6 Albumin distribution
+
+```{r task-1-6, results='asis'}
+result <- exploratory[["1.6"]]
+show_finding(result)
+```
+
+### 1.7 Albumin-to-globulin ratio
+
+```{r task-1-7, results='asis'}
+result <- exploratory[["1.7"]]
+show_finding(result)
+```
+
+### 1.8 Gender and disease
+
+```{r task-1-8, results='asis'}
+result <- exploratory[["1.8"]]
+show_finding(result)
+```
+
+### 1.9 ALT and AST
+
+```{r task-1-9, results='asis'}
+result <- exploratory[["1.9"]]
+show_finding(result)
+```
+
+### 1.10 Age and albumin
+
+```{r task-1-10, results='asis'}
+result <- exploratory[["1.10"]]
+show_finding(result)
+```
+
+ 
+## Required research questions
+
+### 2.1.1 Total bilirubin and liver disease
+
+```{r task-2-1-1, results='asis'}
+result <- findings[["2.1.1"]]
+show_finding(result)
+```
+
+### 2.1.2 Direct bilirubin and alkaline phosphatase
+
+```{r task-2-1-2, results='asis'}
+result <- findings[["2.1.2"]]
+show_finding(result)
+```
+
+### 2.1.3 Gender and liver disease
+
+```{r task-2-1-3, results='asis'}
+result <- findings[["2.1.3"]]
+show_finding(result)
+```
+
+### 2.1.4 Age and protein concentrations
+
+```{r task-2-1-4, results='asis'}
+result <- findings[["2.1.4"]]
+show_finding(result)
+```
+
+### 2.1.5 Multivariable profiles
+
+```{r task-2-1-5, results='asis'}
+result <- findings[["2.1.5"]]
+show_finding(result)
+```
+
+ 
+## Additional research questions
+
+### 2.2.1 Age and ALT
+
+```{r task-2-2-1, results='asis'}
+result <- findings[["2.2.1"]]
+show_finding(result)
+```
+
+### 2.2.2 Albumin and total protein
+
+```{r task-2-2-2, results='asis'}
+result <- findings[["2.2.2"]]
+show_finding(result)
+```
+
+### 2.2.3 AST by gender
+
+```{r task-2-2-3, results='asis'}
+result <- findings[["2.2.3"]]
+show_finding(result)
+```
+
+### 2.2.4 Alkaline phosphatase by outcome
+
+```{r task-2-2-4, results='asis'}
+result <- findings[["2.2.4"]]
+show_finding(result)
+```
+
+### 2.2.5 Age and gender groups
+
+```{r task-2-2-5, results='asis'}
+result <- findings[["2.2.5"]]
+show_finding(result)
+```
+
+ 
+## Hypothesis testing
+
+The difference is the mean in the liver disease group minus the mean in the no liver disease group. We use two-sided Welch t-tests at $\alpha=0.05$. Separate variance estimates account for unequal variances. Group independence is an assumption because the dataset has no patient IDs. Large group sizes support the normal approximation for the means, with extra caution for skewed bilirubin. The rank-sum check compares ranks and the sensitivity to exact repeat rows is assessed using the same mean-based Welch test.
+
+```{r test-helpers}
+# official_tests(data) returns tests, summaries, plots and sensitivity results.
+tests <- official_tests(data)
+show_test <- function(test) {
+  cat(test$H0, "\n\n", test$H1, "\n\n", sep = "")
+  print(knitr::kable(test$groups, digits = 3))
+  print(knitr::kable(t(test$table), col.names = "Result"))
+  cat("\n\n", test$result, "\n\n", test$interpretation, "\n\n", sep = "")
+  print(test$distribution)
+  print(test$plot)
+  print(knitr::kable(test$sensitivity))
+}
+```
+ 
+### 3.1 Total bilirubin
+
+```{r test-bilirubin, results='asis'}
+show_test(tests[["3.1"]])
+```
+
+### 3.2 Albumin
+
+```{r test-albumin, results='asis'}
+show_test(tests[["3.2"]])
+```
+
+## Confidence interval simulation
+
+Treat the full finite set of valid ages as the empirical population. Repeated samples are independent and drawn with replacement. For each sample, the interval is $\bar{x} \pm t_{1-\alpha/2,n-1}s/\sqrt{n}$. The known benchmark is the mean of all recorded ages. Real-world inference usually lacks this benchmark. Each fixed seed is specified directly in the design table.
+
+```{r simulate}
+# simulate_intervals(pool, size, repetitions, confidence, seed) returns
+# every draw, its interval, the reference mean and the coverage indicator.
+design <- official_design
+knitr::kable(design)
+sims <- official_simulations(data)
+comparisons <- simulation_comparisons(sims)
+coverage <- summarize_simulations(sims)
+hist_chart(data, "age", 23, "Empirical Age distribution")
+```
+
+### 4.1 25 draws of size 15
+
+```{r simulation-1}
+simulation <- sims[["4.1"]]
+stopifnot(nrow(simulation$table) == 25)
+knitr::kable(simulation$table, digits = 4)
+ci_plot(simulation)
+```
+
+### 4.2 25 draws of size 100
+
+```{r simulation-2}
+simulation <- sims[["4.2"]]
+stopifnot(nrow(simulation$table) == 25)
+knitr::kable(simulation$table, digits = 4)
+ci_plot(simulation)
+```
+
+### 4.3 20 draws of size 10
+
+```{r simulation-3}
+simulation <- sims[["4.3"]]
+stopifnot(nrow(simulation$table) == 20)
+knitr::kable(simulation$table, digits = 4)
+ci_plot(simulation)
+```
+
+
+### Width, sample means and coverage
+
+```{r coverage}
+knitr::kable(coverage, digits = 4)
+comparisons$coverage
+comparisons$interval_width
+comparisons$sample_means
+```
+
+The $s/\sqrt{n}$ term generally shrinks with sample size, and the t multiplier also approaches its large-sample limit. Observed coverage varies with the sampled records and number of repetitions. Compare each covered count with its denominator before interpreting the observed percentages.
+
+## Final results
+
+```{r final-results, results='asis'}
+cat(exploratory[["1.5"]]$result, "\n\n",
+    tests[["3.1"]]$result, "\n\n", tests[["3.2"]]$result, "\n\n", sep = "")
+knitr::kable(coverage[c("Experiment", "Size", "Repetitions", "Covered", "Coverage", "Mean_width")], digits = 3)
+```
+
+## Limitations
+
+```{r limits, results='asis', echo=FALSE}
+cat(paste0("- ", limitations, "\n"), sep = "")
+```
+
+## Conclusion
+
+The supplied records show differences in mean bilirubin and albumin between the two disease groups. The meaning of those differences depends on marker distribution, sample selection, and group overlap. The repeated Age draws demonstrate how interval width and observed coverage describe different properties of an interval procedure.
+
+## Session information
+
+```{r session-info}
+sessionInfo()
+```
+

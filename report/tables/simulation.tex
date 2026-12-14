@@ -1,0 +1,47 @@
+\begin{table}[H]
+\sffamily\footnotesize
+\caption{Observed Age interval coverage, mean width in years, and fixed seeds}
+\begin{tabularx}{\linewidth}{@{}Xrrrrrr@{}}
+\toprule
+Experiment & Size & Repetitions & Covered & Coverage & Mean width & Seed \\
+\midrule
+4.1 & 15 & 25 & 23 & 0.920 & 16.651 & 30701 \\
+4.2 & 100 & 25 & 25 & 1.000 & 6.497 & 30702 \\
+4.3 & 10 & 20 & 18 & 0.900 & 21.546 & 30703 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+Observed coverage at sample sizes 15, 100, 10 was 92.0\%, 100.0\%, 90.0\%, respectively. Mean widths were 16.65, 6.50, 21.55 years. The \(s/\sqrt{n}\) term and smaller critical \(t\) at larger \(n\) contribute to narrower intervals.
+\subsection{4.1 Samples of size 15}
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{figures/task_4_1.pdf}
+\caption{23 of 25 intervals cover the empirical mean. Teal segments cover the mean and rust segments miss it. Points are sample means.}
+\end{figure}
+\subsection{4.2 Samples of size 100}
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{figures/task_4_2.pdf}
+\caption{25 of 25 intervals cover the empirical mean. Teal segments cover the mean and rust segments miss it. Points are sample means.}
+\end{figure}
+\subsection{4.3 Samples of size 10}
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{figures/task_4_3.pdf}
+\caption{18 of 20 intervals cover the empirical mean. Teal segments cover the mean and rust segments miss it. Points are sample means.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{figures/coverage.pdf}
+\caption{Observed coverage compared with the nominal 95\% confidence level.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{figures/interval_width.pdf}
+\caption{The mean interval width declines as sample size increases in these experiments.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{figures/sample_means.pdf}
+\caption{Sample means cluster more tightly around the empirical mean at larger sample sizes.}
+\end{figure}

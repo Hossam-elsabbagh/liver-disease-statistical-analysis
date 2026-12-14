@@ -1,0 +1,134 @@
+\Needspace{.46\textheight}
+\subsection{2.1.1 Is higher total bilirubin associated with liver disease?}
+Split measured values at sample quartiles; boundary ties stay in the lower band. Compare within-band disease proportions.
+
+Disease share was 58.6\% (n=220) in the lowest band and 94.4\% (n=144) in the highest band.
+
+Bands describe these data. Bilirubin may also have informed the recorded disease label.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{figures/task_2_1_1.pdf}
+\caption{A shared percentage scale shows how the recorded label changes across ordered bands.}
+\end{figure}
+\Needspace{.46\textheight}
+\subsection{2.1.2 Do direct bilirubin and alkaline phosphatase rise together?}
+Use Spearman correlation. Repeat after excluding records with reported direct bilirubin above total.
+
+All pairs: Spearman rho = 0.368 (n=583). Consistency check: Spearman rho = 0.368 (n=580).
+
+A positive rank relationship does not imply that every high direct bilirubin value co-occurs with high ALP.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{figures/task_2_1_2.pdf}
+\caption{Log axes reveal the dense region and the high-end variation.}
+\end{figure}
+\Needspace{.46\textheight}
+\subsection{2.1.3 Is recorded liver disease more frequent among male patients?}
+Compare within-gender proportions, absolute percentage-point difference and crude prevalence ratio.
+
+Male 73.5\% versus female 64.8\%, a difference of 8.7 percentage points (ratio 1.13).
+
+The figures are crude sample prevalence. Age, clinical factors and selection could influence the difference.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{figures/task_2_1_3.pdf}
+\caption{The percentage denominator is each gender's sample size.}
+\end{figure}
+\Needspace{.46\textheight}
+\subsection{2.1.4 Do albumin and total protein tend to be lower at older ages?}
+Estimate separate Spearman correlations using complete age-marker pairs.
+
+Albumin: Spearman rho = -0.261 (n=583). Total protein: Spearman rho = -0.174 (n=583).
+
+Age is top-coded at 90. Cross-sectional associations cannot describe within-person changes over time.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{figures/task_2_1_4.pdf}
+\caption{Small multiples show the directions and dispersion on separate concentration scales.}
+\end{figure}
+\Needspace{.46\textheight}
+\subsection{2.1.5 Which multivariable laboratory profiles are common?}
+Define disjoint groups using sample medians: TB \textgreater{} 1.00, ALT \textgreater{} 35.00 and albumin \textless{}= 3.10. Summarize age and AST within profiles.
+
+The joint high-TB/high-ALT and lower-albumin group held 121 records with 90.9\% recorded disease. The neither-high group held 211 with 55.0\%.
+
+Median thresholds describe this dataset. Clinical cutoffs and prospective validation are outside this study.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{figures/task_2_1_5.pdf}
+\caption{A four-group comparison shows overlap of the marker patterns and displays each group size.}
+\end{figure}
+\Needspace{.46\textheight}
+\subsection{2.2.1 Does ALT tend to vary with age?}
+Use Spearman rank correlation on complete pairs.
+
+Spearman rho = -0.068 (n=583).
+
+Age is top-coded and the comparison is unadjusted.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{figures/task_2_2_1.pdf}
+\caption{The scatter shows the spread of pairs and the direction of the relationship.}
+\end{figure}
+\Needspace{.46\textheight}
+\subsection{2.2.2 How is albumin related to total protein?}
+Use Spearman rank correlation on complete pairs.
+
+Spearman rho = 0.779 (n=583).
+
+Albumin contributes to total protein, giving this association a part-whole component.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{figures/task_2_2_2.pdf}
+\caption{The scatter shows the spread of pairs and the direction of the relationship.}
+\end{figure}
+\Needspace{.46\textheight}
+\subsection{2.2.3 Do AST levels differ by recorded gender?}
+Compute arithmetic means, medians and standard deviations with available observations.
+
+Female mean 69.04, median 30.00, SD 127.77 (n=142). Male mean 123.07, median 46.00, SD 323.22 (n=441).
+
+The means are tail-sensitive. Case mix, age and other clinical factors may differ by gender.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{figures/task_2_2_3.pdf}
+\caption{The box shows the median and central half. A diamond identifies the arithmetic mean.}
+\end{figure}
+\Needspace{.46\textheight}
+\subsection{2.2.4 Does alkaline phosphatase differ by disease status?}
+Compute arithmetic means, medians and standard deviations with available observations.
+
+Liver Disease mean 319.01, median 229.00, SD 268.31 (n=416). No Liver Disease mean 219.75, median 186.00, SD 140.99 (n=167).
+
+Extreme measurements influence arithmetic means and group distributions overlap.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{figures/task_2_2_4.pdf}
+\caption{The box shows the median and central half. A diamond identifies the arithmetic mean.}
+\end{figure}
+\Needspace{.46\textheight}
+\subsection{2.2.5 How does the disease share vary across age and gender groups?}
+Cross-tabulate three round age bands with recorded gender and calculate within-cell proportions.
+
+The highest share was 77.4\% among male records aged 55 and older (n=146).
+
+Small cells and multiple comparisons may give unstable contrasts. This is a descriptive stratification.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{figures/task_2_2_5.pdf}
+\caption{Paired bars show where crude gender differences vary by age band.}
+\end{figure}
+\begin{table}[H]
+\sffamily\footnotesize
+\caption{Record counts and medians by disjoint laboratory profile}
+\begin{tabularx}{\linewidth}{@{}Xrrrrrr@{}}
+\toprule
+Group & n & Cases & No disease & Proportion & Median age & Median AST \\
+\midrule
+Neither high & 211 & 116 & 95 & 0.550 & 45.000 & 25.000 \\
+One high marker & 178 & 128 & 50 & 0.719 & 42.000 & 42.000 \\
+High TB + ALT Higher albumin & 73 & 62 & 11 & 0.849 & 45.000 & 104.000 \\
+High TB + ALT Lower albumin & 121 & 110 & 11 & 0.909 & 48.000 & 90.000 \\
+\bottomrule
+\end{tabularx}
+\end{table}

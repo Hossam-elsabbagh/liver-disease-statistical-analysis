@@ -1,0 +1,7 @@
+Liver Disease in Routine Blood Tests
+Patients: 583. Disease share: 71.4%.
+Reject H0. Liver Disease minus No Liver Disease = 3.022, 95% CI [2.317, 3.727]. Welch t(454.1) = 8.422, p = 4.91e-16.
+Reject H0. Liver Disease minus No Liver Disease = -0.284, 95% CI [-0.425, -0.142]. Welch t(307.3) = -3.948, p = 9.77e-05.
+Experiment 4.1: n= 15, 23/25 covered, mean width 16.65 years.
+Experiment 4.2: n=100, 25/25 covered, mean width 6.50 years.
+Experiment 4.3: n= 10, 18/20 covered, mean width 21.55 years.

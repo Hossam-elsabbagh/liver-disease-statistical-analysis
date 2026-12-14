@@ -1,0 +1,12 @@
+Measure,Value
+Original rows,583
+Columns including target,11
+Original missing cells,4
+Rows with missing fields,4
+Exact repeats beyond first,13
+Rows in repeat sets,26
+Invalid cells recoded NA,0
+Direct bilirubin above total,3
+Albumin above total protein,0
+Rows excluded,0
+Final rows,583

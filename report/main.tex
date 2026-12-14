@@ -1,0 +1,126 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=21mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,graphicx,booktabs,tabularx,longtable,amsmath,amssymb,float,caption,needspace,xcolor,fancyhdr,hyperref}
+\definecolor{navy}{HTML}{132C43}
+\definecolor{teal}{HTML}{086E72}
+\definecolor{muted}{HTML}{455E72}
+\hypersetup{colorlinks=true, linkcolor=teal, urlcolor=teal, citecolor=teal,
+            pdftitle={Liver Disease in Routine Blood Tests},pdfauthor={DSAI 307 student team}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}DSAI 307 \textbar\ Statistical Inference}
+\fancyhead[R]{\small\color{muted}Fall 2026}
+\fancyfoot[C]{\color{navy}\thepage}
+\captionsetup{font=small,labelfont={bf,color=teal},justification=raggedright,singlelinecheck=false}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setcounter{tocdepth}{1}
+\newcommand{\entry}[1]{\textcolor{teal}{\textbf{#1}}}
+\input{tables/facts.tex}
+\begin{document}
+
+\begin{titlepage}
+\pagecolor{navy}
+\color{white}
+\vspace*{17mm}
+{\large Zewail City\par}
+\vspace{2mm}
+{\normalsize DSAI 307 \textbar\ Statistical Inference \textbar\ Fall 2026\par}
+\vspace{29mm}
+{\color{cyan}\rule{38mm}{1.5pt}\par}
+\vspace{5mm}
+{\bfseries\fontsize{39}{43}\selectfont Liver Disease in\\Routine Blood Tests\par}
+\vspace{6mm}
+{\Large A statistical inquiry using the\\Indian Liver Patient Dataset\par}
+\vfill
+\begin{tabular}{@{}ll@{}}
+\textcolor{cyan}{\textbf{Student}} & \textcolor{cyan}{\textbf{Student ID}}\\[4pt]
+\input{tables/team.tex}
+\end{tabular}
+\vspace{19mm}
+\end{titlepage}
+\nopagecolor
+
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+This study uses the \PatientCount{} supplied Indian Liver Patient Dataset records to examine liver disease status across routine laboratory measures. Recorded disease accounts for \DiseasePercent{} of the sample. We describe single-marker and multivariable patterns, compare group means for total bilirubin and albumin with Welch tests, and simulate Student's \(t\) interval coverage for Age. The estimated mean differences (liver disease minus no liver disease) are \BilirubinDiff{} for total bilirubin and \AlbuminDiff{} for albumin. The Age simulation treats the observed mean of \AgeMean{} years as an empirical benchmark. Width decreases most visibly at \(n=100\), while coverage varies across the three finite sets of draws. Sample selection, overlapping distributions, and unadjusted associations limit interpretation.
+
+\tableofcontents
+\clearpage
+\section{Introduction}
+The Indian Liver Patient Dataset (ILPD) provides demographic and routine laboratory values from patients in northeast Andhra Pradesh, India. The UCI repository distributes the dataset under CC BY 4.0 \cite{ilpd}. The course project studies how marker values vary across recorded disease status and uses the resulting data to demonstrate uncertainty in estimates.
+
+\section{Problem statement and objectives}
+We ask three related questions. How do routine laboratory measures and patient characteristics vary by recorded disease status? How much evidence supports a difference in mean total bilirubin and mean albumin? How do sample size and repeated sampling affect the width and observed coverage of intervals for mean age? The analysis is descriptive and inferential, with no prediction model.
+
+\section{Dataset description}
+The supplied file contains 10 explanatory variables and one disease label. The two raw codes occur 416 and 167 times, matching UCI's class counts for liver disease and no liver disease, respectively. The analysis uses the supplied 583 data rows. The UCI page lists 583 instances, although the narrative on that page also mentions 584. Age values above 89 are top-coded at 90.
+
+\input{tables/dictionary.tex}
+
+\section{Data collection and preprocessing}
+We standardized variable names and expanded the raw outcome to readable labels. The original file was preserved. Range checks flagged physically infeasible or unknown codes and cross-field comparisons flagged records requiring caution. Three reported direct bilirubin values exceed reported total bilirubin. We kept them in the main file and evaluated their influence in the direct bilirubin association question. Four albumin-to-globulin ratios are missing. We used available observations for each outcome and variable pair. Candidate repeated records and statistical extremes were retained because the data lack patient IDs and verified assay histories. Raw and audited record counts appear below.
+
+\input{tables/audit.tex}
+\input{tables/missing.tex}
+\input{tables/descriptive.tex}
+
+\section{Statistical methodology}
+Group summaries report arithmetic means, medians, standard deviations and sample sizes. Boxes show group quartiles, with independent markers for arithmetic means. Spearman correlation describes monotonic associations and reduces the influence of extreme magnitudes. Percentage comparisons use the relevant within-group denominator. The profile cutoffs are empirical medians selected for interpretation of these records. The two Welch tests estimate a mean difference with separate variance estimates. Three repeated-sampling experiments use Student's \(t\) intervals.
+
+\section{Exploratory analysis}
+\input{tables/exploratory.tex}
+
+\section{Research questions and findings}
+\input{tables/questions.tex}
+
+\section{Hypothesis testing}
+For both contrasts, write \(\Delta=\mu_{\mathrm{disease}}-\mu_{\mathrm{no\,disease}}\). At \(\alpha=0.05\), the hypotheses are \(H_0:\Delta=0\) and \(H_1:\Delta\ne0\). Use
+\[
+ t=\frac{\bar{x}_1-\bar{x}_2}
+         {\sqrt{s_1^2/n_1+s_2^2/n_2}}, \qquad
+ \nu=\frac{(s_1^2/n_1+s_2^2/n_2)^2}
+ { (s_1^2/n_1)^2/(n_1-1)+(s_2^2/n_2)^2/(n_2-1)} .
+\]
+The two groups are treated as independent, group variances are estimated separately, and the large samples support a normal approximation to the group means. Bilirubin is strongly right-skewed, so the comparison of raw means is sensitive to tail values. The rank-sum check evaluates relative ranks and has a different estimand. A separate Welch rerun checks sensitivity to exact repeats. The two tests use a per-test 0.05 threshold and the albumin claim is exploratory.
+
+\input{tables/tests.tex}
+
+\section{Confidence interval simulation}
+Age was selected for all experiments. The valid observed ages are the empirical population, with a known benchmark mean of \AgeMean{} years. We take independent draws with replacement and compute
+\[
+  \bar{x}\ \pm\ t_{1-\alpha/2,n-1}\frac{s}{\sqrt{n}},
+  \qquad
+  \widehat{\mathrm{Coverage}}=\frac{\text{intervals covering the benchmark}}
+                                   {\text{total intervals computed}} .
+\]
+The simulation supplies a benchmark because the empirical population is completely observed. A real target population mean is generally unknown. The three different fixed seeds are specified before sampling.
+
+\input{tables/simulation.tex}
+
+\section{Results and discussion}
+\input{tables/key_findings.tex}
+The group summaries and tests describe separation in average laboratory levels. The distributions still overlap, and skewness makes the bilirubin arithmetic mean sensitive to the upper tail. The 95\% level describes repeated performance of the interval procedure under its assumptions. The finite experiments have their own observed coverage and should be compared using the actual counts as well as the interval widths.
+
+\section{Challenges}
+The CSV had inconsistent spelling, four missing ratio values, and a small number of cross-field bilirubin anomalies. Graphs use log axes for some heavily skewed values to keep dense and sparse parts of the distributions visible. Units in the data dictionary are conventional because the source does not specify laboratory assay units or reference intervals. Exact repeats are handled through a sensitivity check because record provenance cannot be established.
+
+\section{Limitations and assumptions}
+\input{tables/limitations.tex}
+
+\section{Conclusion}
+In the supplied ILPD sample, liver disease status is associated with several routine laboratory values, including group differences in mean total bilirubin and albumin. The exploratory profiles summarize overlap and co-occurrence. The Age simulation demonstrates more precise intervals at larger sample sizes while finite observed coverage varies across experiments.
+
+\clearpage
+\addcontentsline{toc}{section}{References}
+\bibliographystyle{plain}
+\bibliography{references}
+
+\appendix
+\section{Supplementary exhibits}
+\input{tables/supplement.tex}
+\end{document}
+
+

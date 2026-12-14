@@ -1,0 +1,134 @@
+\begin{table}[H]
+\sffamily\footnotesize
+\caption{Recorded disease distribution}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule
+Group & n & Proportion & Percent \\
+\midrule
+Liver Disease & 416 & 0.714 & 71.355 \\
+No Liver Disease & 167 & 0.286 & 28.645 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\begin{table}[H]
+\sffamily\footnotesize
+\caption{Within-gender disease counts and proportions}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
+\toprule
+Group & n & Cases & No disease & Proportion \\
+\midrule
+Female & 142 & 92 & 50 & 0.648 \\
+Male & 441 & 324 & 117 & 0.735 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\Needspace{.46\textheight}
+\subsection{1.1 Mean total bilirubin by disease status}
+Compute arithmetic means, medians and standard deviations with available observations.
+
+Liver Disease mean 4.16, median 1.40, SD 7.14 (n=416). No Liver Disease mean 1.14, median 0.80, SD 1.00 (n=167).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{figures/task_1_1.pdf}
+\caption{The box shows the median and central half. A diamond identifies the arithmetic mean.}
+\end{figure}
+\Needspace{.46\textheight}
+\subsection{1.2 Mean age by disease status}
+Compute arithmetic means, medians and standard deviations with available observations.
+
+Liver Disease mean 46.15, median 46.00, SD 15.65 (n=416). No Liver Disease mean 41.24, median 40.00, SD 17.00 (n=167).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{figures/task_1_2.pdf}
+\caption{The box shows the median and central half. A diamond identifies the arithmetic mean.}
+\end{figure}
+\Needspace{.46\textheight}
+\subsection{1.3 Mean ALT by disease status}
+Compute arithmetic means, medians and standard deviations with available observations.
+
+Liver Disease mean 99.61, median 41.00, SD 212.77 (n=416). No Liver Disease mean 33.65, median 27.00, SD 25.06 (n=167).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{figures/task_1_3.pdf}
+\caption{The box shows the median and central half. A diamond identifies the arithmetic mean.}
+\end{figure}
+\Needspace{.46\textheight}
+\subsection{1.4 Mean albumin by disease status}
+Compute arithmetic means, medians and standard deviations with available observations.
+
+Liver Disease mean 3.06, median 3.00, SD 0.79 (n=416). No Liver Disease mean 3.34, median 3.40, SD 0.78 (n=167).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{figures/task_1_4.pdf}
+\caption{The box shows the median and central half. A diamond identifies the arithmetic mean.}
+\end{figure}
+\Needspace{.46\textheight}
+\subsection{1.5 Liver disease share in the sample}
+Divide each diagnosis count by the number of records with a diagnosis.
+
+Liver Disease: 416/583 (71.4\%). No Liver Disease: 167/583 (28.6\%).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{figures/task_1_5.pdf}
+\caption{Bars display class proportions on the same baseline.}
+\end{figure}
+\Needspace{.46\textheight}
+\subsection{1.6 Distribution of albumin}
+Summarize location, spread, quartiles and IQR flags.
+
+Mean 3.14, median 3.10, SD 0.80, central half 2.60 to 3.80 (n=583).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{figures/task_1_6.pdf}
+\caption{A histogram shows the frequency and shape. The reference line marks the mean.}
+\end{figure}
+\Needspace{.46\textheight}
+\subsection{1.7 Albumin-to-globulin ratio by disease status}
+Compute arithmetic means, medians and standard deviations with available observations.
+
+Liver Disease mean 0.91, median 0.90, SD 0.33 (n=414). No Liver Disease mean 1.03, median 1.00, SD 0.29 (n=165).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{figures/task_1_7.pdf}
+\caption{The box shows the median and central half. A diamond identifies the arithmetic mean.}
+\end{figure}
+\Needspace{.46\textheight}
+\subsection{1.8 Gender and recorded liver disease}
+Divide by the number of records within each gender.
+
+Female: 92/142 (64.8\%). Male: 324/441 (73.5\%).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{figures/task_1_8.pdf}
+\caption{Within-group bars account for unequal gender counts.}
+\end{figure}
+\Needspace{.46\textheight}
+\subsection{1.9 Association between ALT and AST}
+Spearman rank correlation is less sensitive to extreme magnitudes than Pearson correlation.
+
+The association is positive. Spearman rho = 0.774 (n=583).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{figures/task_1_9.pdf}
+\caption{A log-scaled scatter plot makes the crowded low-value region visible while retaining extreme measurements.}
+\end{figure}
+\Needspace{.46\textheight}
+\subsection{1.10 Age and albumin by disease status}
+Show straight-line descriptive trends and report rank correlation by disease status.
+
+Liver Disease: Spearman rho = -0.271 (n=416). No Liver Disease: Spearman rho = -0.199 (n=167).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{figures/task_1_10.pdf}
+\caption{Separate colors and fitted lines reveal the direction and degree of overlap.}
+\end{figure}

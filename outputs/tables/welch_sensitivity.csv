@@ -1,0 +1,7 @@
+Task,Analysis,Effect,P_value
+3.1,Welch full sample,3.0219081068631968,4.91200919556184e-16
+3.1,Welch excluding exact repeats,3.104658776883335,3.230481893604222e-16
+3.1,Wilcoxon rank-sum,NA,2.2895189552050455e-13
+3.2,Welch full sample,-0.2837344541685858,9.774902322969024e-5
+3.2,Welch excluding exact repeats,-0.2933948095638592,6.70358491421239e-5
+3.2,Wilcoxon rank-sum,NA,5.5670039678293156e-5

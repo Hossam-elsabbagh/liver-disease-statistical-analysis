@@ -1,0 +1,12 @@
+Variable,Label,Description,Units,Type
+age,Age,"Age at record, top-coded at 90",years,integer
+gender,Gender,Recorded Female or Male category,-,factor
+total_bilirubin,Total bilirubin,Total serum bilirubin,mg/dL*,numeric
+direct_bilirubin,Direct bilirubin,Direct serum bilirubin,mg/dL*,numeric
+alp,Alkaline phosphatase,Alkaline phosphatase activity,U/L*,numeric
+alt,ALT,Alanine aminotransferase activity,U/L*,numeric
+ast,AST,Aspartate aminotransferase activity,U/L*,numeric
+total_protein,Total protein,Total serum protein,g/dL*,numeric
+albumin,Albumin,Serum albumin concentration,g/dL*,numeric
+ag_ratio,Albumin-to-globulin ratio,Reported albumin/globulin ratio,unitless,numeric
+disease,Disease status,"Expert label: 1 = Liver Disease, 2 = No Liver Disease",-,factor

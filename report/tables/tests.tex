@@ -1,0 +1,90 @@
+\subsection{3.1 Total bilirubin}
+\begin{table}[H]
+\sffamily\footnotesize
+\caption{Welch two-sample t-test for total bilirubin}
+\begin{tabularx}{\linewidth}{@{}Xr@{}}
+\toprule
+Measure & Value \\
+\midrule
+n, liver disease & 416.000 \\
+n, no liver disease & 167.000 \\
+Mean, liver disease & 4.164 \\
+Mean, no liver disease & 1.143 \\
+SD, liver disease & 7.145 \\
+SD, no liver disease & 1.004 \\
+Difference in means & 3.022 \\
+Observed t & 8.422 \\
+Welch degrees of freedom & 454.119 \\
+Two-sided p-value & 4.91e-16 \\
+95\% CI lower & 2.317 \\
+95\% CI upper & 3.727 \\
+Lower critical t & -1.965 \\
+Upper critical t & 1.965 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+Reject H0. Liver Disease minus No Liver Disease = 3.022, 95\% CI [2.317, 3.727]. Welch t(454.1) = 8.422, p = 4.91e-16.
+The observed data support a difference in mean total bilirubin under the independent-group assumptions.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{figures/task_3_1.pdf}
+\caption{Welch null reference distribution. The dashed lines identify the 5\% rejection boundaries. The solid blue line marks the test statistic and blue shading identifies p-value tails.}
+\end{figure}
+\begin{table}[H]
+\sffamily\footnotesize
+\caption{Sensitivity to repeat records and an alternative rank-based comparison}
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}
+\toprule
+Analysis & Effect & P value \\
+\midrule
+Welch full sample & 3.022 & 4.91e-16 \\
+Welch excluding exact repeats & 3.105 & 3.23e-16 \\
+Wilcoxon rank-sum & -- & 2.29e-13 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\subsection{3.2 Albumin}
+\begin{table}[H]
+\sffamily\footnotesize
+\caption{Welch two-sample t-test for albumin}
+\begin{tabularx}{\linewidth}{@{}Xr@{}}
+\toprule
+Measure & Value \\
+\midrule
+n, liver disease & 416.000 \\
+n, no liver disease & 167.000 \\
+Mean, liver disease & 3.061 \\
+Mean, no liver disease & 3.344 \\
+SD, liver disease & 0.787 \\
+SD, no liver disease & 0.784 \\
+Difference in means & -0.284 \\
+Observed t & -3.948 \\
+Welch degrees of freedom & 307.314 \\
+Two-sided p-value & 9.77e-05 \\
+95\% CI lower & -0.425 \\
+95\% CI upper & -0.142 \\
+Lower critical t & -1.968 \\
+Upper critical t & 1.968 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+Reject H0. Liver Disease minus No Liver Disease = -0.284, 95\% CI [-0.425, -0.142]. Welch t(307.3) = -3.948, p = 9.77e-05.
+The observed data support a difference in mean albumin under the independent-group assumptions.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{figures/task_3_2.pdf}
+\caption{Welch null reference distribution. The dashed lines identify the 5\% rejection boundaries. The solid blue line marks the test statistic and blue shading identifies p-value tails.}
+\end{figure}
+\begin{table}[H]
+\sffamily\footnotesize
+\caption{Sensitivity to repeat records and an alternative rank-based comparison}
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}
+\toprule
+Analysis & Effect & P value \\
+\midrule
+Welch full sample & -0.284 & 9.77e-05 \\
+Welch excluding exact repeats & -0.293 & 6.70e-05 \\
+Wilcoxon rank-sum & -- & 5.57e-05 \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,22 @@
+\begin{table}[H]
+\sffamily\footnotesize
+\caption{ILPD data dictionary}
+\begin{tabularx}{\linewidth}{@{}p{.17\linewidth}Xll@{}}
+\toprule
+Variable & Description & Units & Type \\
+\midrule
+age & Age at record, top-coded at 90 & years & integer \\
+gender & Recorded Female or Male category & - & factor \\
+total\_bilirubin & Total serum bilirubin & mg/dL* & numeric \\
+direct\_bilirubin & Direct serum bilirubin & mg/dL* & numeric \\
+alp & Alkaline phosphatase activity & U/L* & numeric \\
+alt & Alanine aminotransferase activity & U/L* & numeric \\
+ast & Aspartate aminotransferase activity & U/L* & numeric \\
+total\_protein & Total serum protein & g/dL* & numeric \\
+albumin & Serum albumin concentration & g/dL* & numeric \\
+ag\_ratio & Reported albumin/globulin ratio & unitless & numeric \\
+disease & Expert label: 1 = Liver Disease, 2 = No Liver Disease & - & factor \\
+\bottomrule
+\end{tabularx}
+\end{table}
+* Conventional lab units are shown for readability. UCI does not supply assay units or lab reference ranges.

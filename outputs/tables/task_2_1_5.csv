@@ -1,0 +1,9 @@
+Group,n,Cases,No_disease,Proportion,Median_age,Median_AST
+"Neither
+high",211,116,95,0.5497630331753555,45,25
+"One high
+marker",178,128,50,0.7191011235955056,42,42
+"High TB + ALT
+Higher albumin",73,62,11,0.8493150684931506,45,104
+"High TB + ALT
+Lower albumin",121,110,11,0.9090909090909091,48,90
