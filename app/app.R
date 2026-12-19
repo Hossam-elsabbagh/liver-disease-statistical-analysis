@@ -31,8 +31,26 @@ download_labels <- c(notebook = "R Markdown notebook", html = "Executed HTML not
 nav_labels <- c(overview = "Overview", dataset = "Dataset explorer", exploration = "Exploratory analysis",
                 questions = "Research questions", generator = "Graph generator", tests = "Hypothesis tests",
                 simulation = "Confidence intervals", conclusions = "Results and conclusions", files = "Deliverables")
-nav_icons <- c("chart-line", "table", "chart-column", "circle-question", "sliders",
-               "flask", "compass-drafting", "list-check", "folder-open")
+nav_icons <- setNames(c("house", "table", "chart-column", "circle-question", "sliders",
+                       "flask", "chart-line", "list-check", "folder-open"), names(nav_labels))
+nav_groups <- list("Study" = c("overview", "dataset", "exploration", "questions"),
+                   "Statistical tools" = c("generator", "tests", "simulation"),
+                   "Project" = c("conclusions", "files"))
+
+decorative_icon <- function(name) {
+  glyph <- icon(name)
+  glyph$attribs[["aria-hidden"]] <- "true"
+  glyph
+}
+
+navigation_group <- function(label, sections) {
+  div(class = "nav-group",
+      tags$p(class = "nav-group-label", label),
+      lapply(sections, function(id) {
+        actionLink(paste0("nav_", id), nav_labels[[id]], icon = decorative_icon(nav_icons[[id]]),
+                   "aria-current" = if (id == "overview") "page" else NULL)
+      }))
+}
 
 section_head <- function(title, detail = NULL, tag = NULL) {
   tags$header(class = "page-heading", if (!is.null(tag)) tags$p(class = "kicker", tag),
@@ -44,8 +62,10 @@ panel <- function(title, ..., subtitle = NULL, class = "") {
 }
 actions <- function(...) div(class = "actions", ...)
 split_panel <- function(controls, content) div(class = "workspace", div(class = "controls", controls), div(class = "workspace-result", content))
-metric <- function(label, value, note = NULL) {
-  div(class = "metric", span(class = "metric-label", label), strong(value),
+metric <- function(label, value, note = NULL, icon_name = NULL) {
+  div(class = "metric",
+      if (!is.null(icon_name)) span(class = "metric-icon", "aria-hidden" = "true", icon(icon_name)),
+      span(class = "metric-label", label), strong(value),
       if (!is.null(note)) tags$small(note))
 }
 widget <- function(id, height = "380px") plotlyOutput(id, height = height)
@@ -54,61 +74,93 @@ alt_choices <- c("Two-sided: difference" = "two.sided", "One-sided: first group 
                  "One-sided: first group smaller" = "less")
 
 ui <- fluidPage(
-  theme = bs_theme(version = 5, primary = "#087E81", base_font = font_collection("system-ui", "Segoe UI", "sans-serif")),
+  theme = bs_theme(version = 5, primary = "#0067ce"),
   title = project_title,
   tags$head(
     tags$link(rel = "stylesheet", href = "styles.css"),
     tags$link(rel = "icon", href = "data:,"),
     tags$script(HTML("Shiny.addCustomMessageHandler('section-active', function(id) {
-      document.querySelectorAll('.project-nav a').forEach(function(link) {
-        if (link.id === 'nav_' + id) link.setAttribute('aria-current', 'page');
-        else link.removeAttribute('aria-current');
+      const activeLink = document.getElementById('nav_' + id);
+      if (!activeLink) return;
+      document.querySelector('.project-nav [aria-current]')?.removeAttribute('aria-current');
+      activeLink.setAttribute('aria-current', 'page');
+      document.getElementById('current-section').textContent = activeLink.textContent.trim();
+      requestAnimationFrame(function() {
+        const heading = document.querySelector('.main > .tabbable > .tab-content > .tab-pane.active h1')
+          || document.querySelector('.main .tab-pane.active h1');
+        if (heading) { heading.tabIndex = -1; heading.focus({preventScroll:true}); }
+        const nav = document.querySelector('.project-nav');
+        const viewport = nav.getBoundingClientRect();
+        const link = activeLink.getBoundingClientRect();
+        if (link.left < viewport.left) nav.scrollLeft += link.left - viewport.left - 8;
+        else if (link.right > viewport.right) nav.scrollLeft += link.right - viewport.right + 8;
+        window.scrollTo({top: 0, behavior: 'instant'});
       });
-      const heading = document.querySelector('.tab-pane.active h1');
-      if (heading) { heading.tabIndex = -1; heading.focus({preventScroll:true}); }
-      window.scrollTo({top: 0, behavior: 'instant'});
     });"))
   ),
   tags$a(class = "skip", href = "#main", "Skip to content"),
-  div(class = "shell",
-    tags$aside(class = "sidebar", "aria-label" = "Project navigation",
-      div(class = "identity", span(class = "identity-icon", icon("wave-square")),
+  div(class = "shell", "data-lg-role" = "stage",
+    tags$aside(class = "sidebar",
+      div(class = "identity",
+          span(class = "identity-icon", "aria-hidden" = "true", icon("wave-square")),
           div(strong("Liver Study"), tags$small("DSAI 307"))),
       tags$nav(class = "project-nav", "aria-label" = "Dashboard sections",
-        lapply(seq_along(nav_labels), function(i) actionLink(paste0("nav_", names(nav_labels)[i]),
-          nav_labels[i], icon = icon(nav_icons[i]),
-          "aria-current" = if (i == 1) "page" else NULL))),
-      div(class = "sidebar-foot", span("Zewail City", tags$br(), "Fall 2026"), input_dark_mode(id = "theme_mode", mode = "light"))),
-    tags$main(id = "main", class = "main", tabindex = "-1",
-      navset_hidden(id = "active",
-        nav_panel_hidden("overview",
-          div(class = "hero",
-            div(class = "hero-copy", p(class = "kicker", "DSAI 307  /  STATISTICAL INFERENCE"),
-                h1(project_title),
-                p(class = "hero-description", "Explore how routine blood-test measurements vary with recorded liver disease, then replay the tests and sampling experiments."),
-                actions(actionButton("hero_sim", "Open the interval laboratory", class = "btn-hero", icon = icon("arrow-right")),
-                        actionButton("hero_data", "Explore the dataset", class = "btn-hero-secondary"))),
-            div(class = "hero-summary",
-                span(class = "hero-caption", "RECORDED LIVER DISEASE"),
-                strong(class = "hero-number", pct(rates$Proportion[1])),
-                p(paste(rates$n[1], "of", sum(rates$n), "patient records")),
-                div(class = "hero-bar", role = "img", "aria-label" = paste(pct(rates$Proportion[1]), "liver disease"),
-                    span(style = paste0("width:", 100 * rates$Proportion[1], "%"))),
-                div(class = "hero-key", span("Liver Disease"), span("No Liver Disease")))),
-          div(class = "metrics", metric("Patient records", nrow(data), "Supplied ILPD dataset"),
-              metric("Variables", ncol(data), "10 features + disease status"),
-              metric("Mean age", paste(fmt(mean(data$age, na.rm = TRUE), 1), "years"), "All valid ages"),
-              metric("Gender distribution", paste(sum(data$gender == "Male"), "men"), paste(sum(data$gender == "Female"), "women"))),
-          div(class = "pair",
-            panel("Study objectives", tags$ul(
-              tags$li("Describe routine laboratory measures by recorded outcome."),
-              tags$li("Test mean differences in total bilirubin and albumin."),
-              tags$li("Compare confidence interval width and coverage across sample sizes.")),
-              tags$a(href = dataset_url, target = "_blank", rel = "noopener", "UCI dataset and DOI")),
-            panel("Project team", tags$dl(class = "team", lapply(seq_len(nrow(team)),
-              function(i) tagList(tags$dt(team$Student[i]), tags$dd(team$ID[i]))))))),
+               lapply(names(nav_groups), function(label) navigation_group(label, nav_groups[[label]]))),
+      div(class = "sidebar-foot",
+          span(class = "school-icon", "aria-hidden" = "true", icon("graduation-cap")),
+          div(strong("Zewail City"), tags$small("Fall 2026")))),
+    div(class = "workspace-shell",
+      tags$header(class = "topbar glass", "data-lg-role" = "dock",
+        div(class = "topbar-inner",
+            div(class = "location",
+                span(class = "mobile-icon", "aria-hidden" = "true", icon("wave-square")),
+                span(class = "location-root", "Liver Study"),
+                span(class = "location-separator", "aria-hidden" = "true", icon("chevron-right")),
+                strong(id = "current-section", "Overview")),
+            div(class = "topbar-actions",
+                tags$a(class = "source-link", href = dataset_url, target = "_blank", rel = "noopener",
+                       span("UCI dataset"), span("aria-hidden" = "true", icon("arrow-up-right-from-square"))),
+                input_dark_mode(id = "theme_mode", mode = "light")))),
+      tags$main(id = "main", class = "main", tabindex = "-1",
+        navset_hidden(id = "active",
+          nav_panel_hidden("overview",
+            tags$section(class = "hero", "data-lg-role" = "focus",
+              tags$img(class = "hero-media", src = "blood-sample-study.webp", alt = "",
+                       width = 1200, height = 900, fetchpriority = "high"),
+              div(class = "hero-copy",
+                  p(class = "kicker", "DSAI 307 · Statistical inference"),
+                  h1(project_title),
+                  p(class = "hero-description",
+                    "Explore the Indian Liver Patient Dataset through routine blood tests, group comparisons, and confidence intervals."),
+                  actions(actionButton("hero_sim", "Open interval lab", class = "btn-hero", icon = decorative_icon("arrow-right")),
+                          actionButton("hero_data", "Explore the dataset", class = "btn-hero-secondary"))),
+              div(class = "hero-summary glass",
+                  span(class = "hero-caption", "Recorded liver disease"),
+                  div(class = "hero-summary-reading",
+                      strong(class = "hero-number", pct(rates$Proportion[1])),
+                      span(paste(rates$n[1], "of", sum(rates$n), "records"))),
+                  div(class = "hero-bar", "aria-hidden" = "true",
+                      span(style = paste0("width:", 100 * rates$Proportion[1], "%"))),
+                  div(class = "hero-key", span("Liver disease"), span("No liver disease")))),
+            tags$section(class = "overview-stats", "data-lg-role" = "rail",
+              h2("Study at a glance"),
+              div(class = "metrics overview-metrics",
+                  metric("Patient records", nrow(data), "From the ILPD dataset", "users"),
+                  metric("Variables", ncol(data), "10 features + disease status", "table-columns"),
+                  metric("Mean age", tagList(fmt(mean(data$age, na.rm = TRUE), 1),
+                                            span(class = "metric-unit", "years")), "Among valid ages", "calendar-days"),
+                  metric("Gender distribution", tagList(sum(data$gender == "Male"),
+                                                        span(class = "metric-unit", "men")),
+                         paste(sum(data$gender == "Female"), "women"), "user-group"))),
+            div(class = "pair overview-details",
+              panel("Study objectives", tags$ul(
+                tags$li("Describe routine laboratory measures by recorded outcome."),
+                tags$li("Test mean differences in total bilirubin and albumin."),
+                tags$li("Compare confidence interval width and coverage across sample sizes."))),
+              panel("Project team", tags$dl(class = "team", lapply(seq_len(nrow(team)),
+                function(i) tagList(tags$dt(team$Student[i]), tags$dd(team$ID[i]))))))),
         nav_panel_hidden("dataset",
-          section_head("Dataset explorer", "Search the supplied records and see how each variable was checked.", "INDIAN LIVER PATIENT DATASET"),
+          section_head("Dataset explorer", "Search the supplied records and see how each variable was checked.", "Indian Liver Patient Dataset"),
           panel("Data quality", div(class = "metrics mini", metric("Original records", nrow(prepared$raw)),
                   metric("Cleaned records", nrow(data)), metric("Missing cells", sum(is.na(data))),
                   metric("Exact repeats", sum(duplicated(prepared$raw)))), p(unit_note),
@@ -120,14 +172,14 @@ ui <- fluidPage(
             nav_panel("Descriptive statistics", DTOutput("describe_table")),
             nav_panel("Audit", DTOutput("audit_table")))),
         nav_panel_hidden("exploration",
-          section_head("Exploratory analysis", "Ten views of the sample with means, spread and effective sample sizes.", "PART 1"),
+          section_head("Exploratory analysis", "Ten views of the sample with means, spread and effective sample sizes.", "Part 1"),
           split_panel(panel("Choose an analysis",
                             selectInput("eda_id", "Task", choose_task(exploratory), selectize = FALSE),
                             selectInput("eda_group", "Disease status", c("All", disease_levels), selectize = FALSE),
                             downloadButton("eda_download", "Download graph")),
                       panel("Analysis", uiOutput("eda_note"), widget("eda_plot"), DTOutput("eda_table")))),
         nav_panel_hidden("questions",
-          section_head("Research questions", "Five assigned questions and five additional questions about associations within the sample.", "PART 2"),
+          section_head("Research questions", "Five assigned questions and five additional questions about associations within the sample.", "Part 2"),
           split_panel(panel("Choose a question", selectInput("question_id", "Question", choose_task(questions), selectize = FALSE)),
                       panel("Evidence", uiOutput("question_note"), widget("question_plot"), DTOutput("question_table")))),
         nav_panel_hidden("generator",
@@ -146,12 +198,12 @@ ui <- fluidPage(
              selectInput("gen_indicator", "Mean or median marker", c("None", "Mean", "Median"), selectize = FALSE),
              actions(actionButton("generate", "Generate graph", class = "btn-primary"), actionButton("gen_reset", "Reset filters"))),
              panel("Generated graph", uiOutput("gen_status"), widget("gen_plot"),
-               actions(actionButton("gen_animate", "Animate graph", icon = icon("play")),
+               actions(actionButton("gen_animate", "Animate graph", icon = decorative_icon("play")),
                        actionButton("gen_pause", "Pause"), downloadButton("gen_download", "Download graph"),
                        downloadButton("gen_csv", "Download summary")),
                DTOutput("gen_table")))),
         nav_panel_hidden("tests",
-          section_head("Hypothesis testing laboratory", "Compare two independent group means using Welch\u2019s t-test.", "PART 3"),
+          section_head("Hypothesis testing laboratory", "Compare two independent group means using Welch\u2019s t-test.", "Part 3"),
           split_panel(panel("Test controls",
               selectInput("test_mode", "Result set", c("Official 3.1 \u2014 Total bilirubin" = "3.1",
                           "Official 3.2 \u2014 Albumin" = "3.2", "Custom Welch test" = "custom"), selectize = FALSE),
@@ -164,10 +216,10 @@ ui <- fluidPage(
                 actionButton("test_run", "Run test", class = "btn-primary")),
               p(class = "caption", "Official tests are two-sided at alpha = 0.05.")),
              panel("Test result", uiOutput("test_story"), widget("test_plot"),
-                   actions(actionButton("test_animate", "Explain the rejection regions", icon = icon("play"))),
+                   actions(actionButton("test_animate", "Explain the rejection regions", icon = decorative_icon("play"))),
                    DTOutput("test_table")))),
         nav_panel_hidden("simulation",
-          section_head("Confidence interval laboratory", "Draw from the empirical population and watch each interval cover or miss the reference mean.", "PART 4"),
+          section_head("Confidence interval laboratory", "Draw from the empirical population and watch each interval cover or miss the reference mean.", "Part 4"),
           split_panel(panel("Simulation controls",
             selectInput("sim_preset", "Experiment", c("Official 4.1 \u2014 25 \u00d7 15" = "4.1", "Official 4.2 \u2014 25 \u00d7 100" = "4.2",
                         "Official 4.3 \u2014 20 \u00d7 10" = "4.3", "Custom simulation" = "custom"), selectize = FALSE),
@@ -186,8 +238,8 @@ ui <- fluidPage(
             div(class = "sim-area",
               panel("Interval playback",
                 uiOutput("sim_metrics"), widget("sim_plot", "355px"),
-                actions(actionButton("sim_play", "Play", icon = icon("play"), class = "btn-primary"),
-                        actionButton("sim_pause", "Pause", icon = icon("pause")),
+                actions(actionButton("sim_play", "Play", icon = decorative_icon("play"), class = "btn-primary"),
+                        actionButton("sim_pause", "Pause", icon = decorative_icon("pause")),
                         actionButton("sim_previous", "Previous sample"), actionButton("sim_next", "Next sample"))),
               conditionalPanel("input.sim_compare", panel("Compare the three official experiments",
                 DTOutput("sim_compare_table"), actions(actionButton("sim_width_demo", "Replay sample-size comparison")),
@@ -208,7 +260,7 @@ ui <- fluidPage(
                 p("The charts summarize observed group differences and can guide more focused studies with verified patient histories."))),
         nav_panel_hidden("files",
           section_head("Project deliverables", "Download the completed project outputs."),
-          panel("Files", uiOutput("deliverables")))))))
+          panel("Files", uiOutput("deliverables"))))))))
 
 
 server <- function(input, output, session) {
@@ -233,11 +285,11 @@ server <- function(input, output, session) {
   interactive_plot <- function(p) {
     dark <- identical(input$theme_mode, "dark")
     if (dark) p <- p + theme(
-      plot.background = element_rect(fill = "#15273B", color = NA),
-      panel.background = element_rect(fill = "#15273B", color = NA),
-      legend.background = element_rect(fill = "#15273B", color = NA),
-      text = element_text(color = "#E4EFF8"), axis.text = element_text(color = "#CADCE8"),
-      plot.subtitle = element_text(color = "#CADCE8"), panel.grid.major = element_line(color = "#304A62"))
+      plot.background = element_rect(fill = "#1c212a", color = NA),
+      panel.background = element_rect(fill = "#1c212a", color = NA),
+      legend.background = element_rect(fill = "#1c212a", color = NA),
+      text = element_text(color = "#ebeff6"), axis.text = element_text(color = "#c1cad6"),
+      plot.subtitle = element_text(color = "#c1cad6"), panel.grid.major = element_line(color = "#363e4d"))
     p <- suppressWarnings(ggplotly(p, tooltip = "all"))
     plotly::config(p, displaylogo = FALSE, responsive = TRUE,
                    modeBarButtonsToRemove = c("lasso2d", "select2d"))
@@ -498,9 +550,9 @@ server <- function(input, output, session) {
     experiment <- sim()
     t <- prefix()
     dark <- identical(input$theme_mode, "dark")
-    paper <- if (dark) "#15273B" else "#FFFFFF"
-    text_color <- if (dark) "#E4EFF8" else "#142C42"
-    grid_color <- if (dark) "#304A62" else "#DCE8EE"
+    paper <- if (dark) "#1c212a" else "#FFFFFF"
+    text_color <- if (dark) "#ebeff6" else "#142C42"
+    grid_color <- if (dark) "#363e4d" else "#DCE8EE"
     chart <- plot_ly()
     for (status in names(covered_colors)) {
       rows <- t[t$Contains == (status == "Contains mean"), , drop = FALSE]
@@ -575,11 +627,3 @@ server <- function(input, output, session) {
   output$sim_graph <- png_download("confidence-intervals.png", function() ci_plot(sim(), sim_index(), sim_variable()))
 }
 shinyApp(ui, server)
-
-
-
-
-
-
-
-
