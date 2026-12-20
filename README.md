@@ -1,5 +1,7 @@
 # Liver Disease in Routine Blood Tests
 
+[Submission guide and required files](DSAI307_Submission.md) · [Three-file submission ZIP](DSAI307_Submission.zip)
+
 **DSAI 307 Statistical Inference · Zewail City · Fall 2026**
 
 An end-to-end R study of the Indian Liver Patient Dataset (ILPD). The project explores routine blood-test measurements, compares mean bilirubin and albumin with Welch tests, and uses a Shiny dashboard to demonstrate how confidence intervals behave under repeated sampling.
@@ -26,7 +28,9 @@ git clone https://github.com/Hossam-elsabbagh/liver-disease-statistical-analysis
 cd liver-disease-statistical-analysis
 ```
 
-Install the project packages in an R console. The build and dashboard were verified with **R 4.5.2**.
+Install the project packages in an R console. The original build used **R 4.5.2**.
+
+The standalone R Markdown notebook includes the course data and analysis functions. To knit it separately, use Pandoc and the R packages `rmarkdown`, `knitr`, `readr`, `dplyr`, `tidyr`, `ggplot2` and `withr`. The full build checks that the embedded data and functions match the project sources before generating outputs. It refreshes the three-file submission ZIP only after a successful report compilation and validation.
 
 ```r
 install.packages(c(
