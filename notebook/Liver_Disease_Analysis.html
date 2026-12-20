@@ -1551,7 +1551,7 @@ border-radius: 0px;
 
 
 
-</head>
+<style>details{margin:0 0 18px}summary{cursor:pointer;color:#086c70;font-weight:600}details pre{max-height:420px;overflow:auto} .reading,h3+p{padding:12px 16px;border-left:3px solid #087e81;background:#edf7f6} .table{display:block;overflow-x:auto} @media print{details{display:none}h3{break-after:avoid}img{break-inside:avoid}}</style></head>
 
 <body>
 
@@ -1643,14 +1643,1125 @@ library(ggplot2)
 library(knitr)
 knitr::opts_chunk$set(fig.width = 8.4, fig.height = 4.65, dpi = 135,
                      out.width = &quot;100%&quot;, message = FALSE, warning = FALSE)
-root &lt;- if (file.exists(&quot;R/load_project.R&quot;)) &quot;.&quot; else &quot;..&quot;
-source(file.path(root, &quot;R&quot;, &quot;load_project.R&quot;))
-source(file.path(root, &quot;R&quot;, &quot;project_outputs.R&quot;))</code></pre>
+</code></pre>
+<p>The analysis uses readr, dplyr, tidyr, ggplot2, knitr and withr. Knit with rmarkdown and Pandoc. The notebook includes the supplied CSV and all analysis functions. The embedded copy preserves the original row order for seeded sampling.</p><details><summary>View the supplied data</summary><pre><code>course_csv &lt;- I(&quot;Age,Gender,Total_Bilirubin,Direct_Bilirubin,Alkaline_Phosphotase,Alamine_Aminotransferase,Aspartate_Aminotransferase,Total_Protiens,Albumin,Albumin_and_Globulin_Ratio,Dataset
+65,Female,0.7,0.1,187,16,18,6.8,3.3,0.9,1
+62,Male,10.9,5.5,699,64,100,7.5,3.2,0.74,1
+62,Male,7.3,4.1,490,60,68,7,3.3,0.89,1
+58,Male,1,0.4,182,14,20,6.8,3.4,1,1
+72,Male,3.9,2,195,27,59,7.3,2.4,0.4,1
+46,Male,1.8,0.7,208,19,14,7.6,4.4,1.3,1
+26,Female,0.9,0.2,154,16,12,7,3.5,1,1
+29,Female,0.9,0.3,202,14,11,6.7,3.6,1.1,1
+17,Male,0.9,0.3,202,22,19,7.4,4.1,1.2,2
+55,Male,0.7,0.2,290,53,58,6.8,3.4,1,1
+57,Male,0.6,0.1,210,51,59,5.9,2.7,0.8,1
+72,Male,2.7,1.3,260,31,56,7.4,3,0.6,1
+64,Male,0.9,0.3,310,61,58,7,3.4,0.9,2
+74,Female,1.1,0.4,214,22,30,8.1,4.1,1,1
+61,Male,0.7,0.2,145,53,41,5.8,2.7,0.87,1
+25,Male,0.6,0.1,183,91,53,5.5,2.3,0.7,2
+38,Male,1.8,0.8,342,168,441,7.6,4.4,1.3,1
+33,Male,1.6,0.5,165,15,23,7.3,3.5,0.92,2
+40,Female,0.9,0.3,293,232,245,6.8,3.1,0.8,1
+40,Female,0.9,0.3,293,232,245,6.8,3.1,0.8,1
+51,Male,2.2,1,610,17,28,7.3,2.6,0.55,1
+51,Male,2.9,1.3,482,22,34,7,2.4,0.5,1
+62,Male,6.8,3,542,116,66,6.4,3.1,0.9,1
+40,Male,1.9,1,231,16,55,4.3,1.6,0.6,1
+63,Male,0.9,0.2,194,52,45,6,3.9,1.85,2
+34,Male,4.1,2,289,875,731,5,2.7,1.1,1
+34,Male,4.1,2,289,875,731,5,2.7,1.1,1
+34,Male,6.2,3,240,1680,850,7.2,4,1.2,1
+20,Male,1.1,0.5,128,20,30,3.9,1.9,0.95,2
+84,Female,0.7,0.2,188,13,21,6,3.2,1.1,2
+57,Male,4,1.9,190,45,111,5.2,1.5,0.4,1
+52,Male,0.9,0.2,156,35,44,4.9,2.9,1.4,1
+57,Male,1,0.3,187,19,23,5.2,2.9,1.2,2
+38,Female,2.6,1.2,410,59,57,5.6,3,0.8,2
+38,Female,2.6,1.2,410,59,57,5.6,3,0.8,2
+30,Male,1.3,0.4,482,102,80,6.9,3.3,0.9,1
+17,Female,0.7,0.2,145,18,36,7.2,3.9,1.18,2
+46,Female,14.2,7.8,374,38,77,4.3,2,0.8,1
+48,Male,1.4,0.6,263,38,66,5.8,2.2,0.61,1
+47,Male,2.7,1.3,275,123,73,6.2,3.3,1.1,1
+45,Male,2.4,1.1,168,33,50,5.1,2.6,1,1
+62,Male,0.6,0.1,160,42,110,4.9,2.6,1.1,2
+42,Male,6.8,3.2,630,25,47,6.1,2.3,0.6,2
+50,Male,2.6,1.2,415,407,576,6.4,3.2,1,1
+85,Female,1,0.3,208,17,15,7,3.6,1,2
+35,Male,1.8,0.6,275,48,178,6.5,3.2,0.9,2
+21,Male,3.9,1.8,150,36,27,6.8,3.9,1.34,1
+40,Male,1.1,0.3,230,1630,960,4.9,2.8,1.3,1
+32,Female,0.6,0.1,176,39,28,6,3,1,1
+55,Male,18.4,8.8,206,64,178,6.2,1.8,0.4,1
+45,Female,0.7,0.2,170,21,14,5.7,2.5,0.7,1
+34,Female,0.6,0.1,161,15,19,6.6,3.4,1,1
+38,Male,3.1,1.6,253,80,406,6.8,3.9,1.3,1
+38,Male,1.1,0.3,198,86,150,6.3,3.5,1.2,1
+42,Male,8.9,4.5,272,31,61,5.8,2,0.5,1
+42,Male,8.9,4.5,272,31,61,5.8,2,0.5,1
+33,Male,0.8,0.2,198,26,23,8,4,1,2
+48,Female,0.9,0.2,175,24,54,5.5,2.7,0.9,2
+51,Male,0.8,0.2,367,42,18,5.2,2,0.6,1
+64,Male,1.1,0.5,145,20,24,5.5,3.2,1.39,2
+31,Female,0.8,0.2,158,21,16,6,3,1,1
+58,Male,1,0.5,158,37,43,7.2,3.6,1,1
+58,Male,1,0.5,158,37,43,7.2,3.6,1,1
+57,Male,0.7,0.2,208,35,97,5.1,2.1,0.7,1
+57,Male,1.3,0.4,259,40,86,6.5,2.5,0.6,1
+57,Male,1.4,0.7,470,62,88,5.6,2.5,0.8,1
+54,Male,2.2,1.2,195,55,95,6,3.7,1.6,1
+37,Male,1.8,0.8,215,53,58,6.4,3.8,1.4,1
+66,Male,0.7,0.2,239,27,26,6.3,3.7,1.4,1
+60,Male,0.8,0.2,215,24,17,6.3,3,0.9,2
+19,Female,0.7,0.2,186,166,397,5.5,3,1.2,1
+75,Female,0.8,0.2,188,20,29,4.4,1.8,0.6,1
+75,Female,0.8,0.2,205,27,24,4.4,2,0.8,1
+52,Male,0.6,0.1,171,22,16,6.6,3.6,1.2,1
+68,Male,0.7,0.1,145,20,22,5.8,2.9,1,1
+29,Female,0.7,0.1,162,52,41,5.2,2.5,0.9,2
+31,Male,0.9,0.2,518,189,17,5.3,2.3,0.7,1
+68,Female,0.6,0.1,1620,95,127,4.6,2.1,0.8,1
+70,Male,1.4,0.6,146,12,24,6.2,3.8,1.58,2
+58,Female,2.8,1.3,670,48,79,4.7,1.6,0.5,1
+58,Female,2.4,1.1,915,60,142,4.7,1.8,0.6,1
+29,Male,1,0.3,75,25,26,5.1,2.9,1.3,1
+49,Male,0.7,0.1,148,14,12,5.4,2.8,1,2
+33,Male,2,1,258,194,152,5.4,3,1.25,1
+32,Male,0.6,0.1,237,45,31,7.5,4.3,1.34,1
+14,Male,1.4,0.5,269,58,45,6.7,3.9,1.4,1
+13,Male,0.6,0.1,320,28,56,7.2,3.6,1,2
+58,Male,0.8,0.2,298,33,59,6.2,3.1,1,1
+18,Male,0.6,0.2,538,33,34,7.5,3.2,0.7,1
+60,Male,4,1.9,238,119,350,7.1,3.3,0.8,1
+60,Male,5.7,2.8,214,412,850,7.3,3.2,0.78,1
+60,Male,6.8,3.2,308,404,794,6.8,3,0.7,1
+60,Male,8.6,4,298,412,850,7.4,3,0.6,1
+60,Male,5.8,2.7,204,220,400,7,3,0.7,1
+60,Male,5.2,2.4,168,126,202,6.8,2.9,0.7,1
+75,Male,0.9,0.2,282,25,23,4.4,2.2,1,1
+39,Male,3.8,1.5,298,102,630,7.1,3.3,0.8,1
+39,Male,6.6,3,215,190,950,4,1.7,0.7,1
+18,Male,0.6,0.1,265,97,161,5.9,3.1,1.1,1
+18,Male,0.7,0.1,312,308,405,6.9,3.7,1.1,1
+27,Male,0.6,0.2,161,27,28,3.7,1.6,0.76,2
+27,Male,0.7,0.2,243,21,23,5.3,2.3,0.7,2
+17,Male,0.9,0.2,224,36,45,6.9,4.2,1.55,1
+55,Female,0.8,0.2,225,14,23,6.1,3.3,1.2,2
+63,Male,0.5,0.1,170,21,28,5.5,2.5,0.8,1
+36,Male,5.3,2.3,145,32,92,5.1,2.6,1,2
+36,Male,5.3,2.3,145,32,92,5.1,2.6,1,2
+36,Male,0.8,0.2,158,29,39,6,2.2,0.5,2
+36,Male,0.8,0.2,158,29,39,6,2.2,0.5,2
+36,Male,0.9,0.1,486,25,34,5.9,2.8,0.9,2
+24,Female,0.7,0.2,188,11,10,5.5,2.3,0.71,2
+48,Male,3.2,1.6,257,33,116,5.7,2.2,0.62,1
+27,Male,1.2,0.4,179,63,39,6.1,3.3,1.1,2
+74,Male,0.6,0.1,272,24,98,5,2,0.6,1
+50,Male,5.8,3,661,181,285,5.7,2.3,0.67,2
+50,Male,7.3,3.6,1580,88,64,5.6,2.3,0.6,2
+48,Male,0.7,0.1,1630,74,149,5.3,2,0.6,1
+32,Male,12.7,6.2,194,2000,2946,5.7,3.3,1.3,1
+32,Male,15.9,7,280,1350,1600,5.6,2.8,1,1
+32,Male,18,8.2,298,1250,1050,5.4,2.6,0.9,1
+32,Male,23,11.3,300,482,275,7.1,3.5,0.9,1
+32,Male,22.7,10.2,290,322,113,6.6,2.8,0.7,1
+58,Male,1.7,0.8,188,60,84,5.9,3.5,1.4,2
+64,Female,0.8,0.2,178,17,18,6.3,3.1,0.9,1
+28,Male,0.6,0.1,177,36,29,6.9,4.1,1.4,2
+60,Male,1.8,0.5,201,45,25,3.9,1.7,0.7,2
+48,Male,5.8,2.5,802,133,88,6,2.8,0.8,1
+64,Male,3,1.4,248,46,40,6.5,3.2,0.9,1
+58,Female,1.7,0.8,1896,61,83,8,3.9,0.95,1
+45,Male,2.8,1.7,263,57,65,5.1,2.3,0.8,1
+45,Male,3.2,1.4,512,50,58,6,2.7,0.8,1
+70,Female,0.7,0.2,237,18,28,5.8,2.5,0.75,2
+18,Female,0.8,0.2,199,34,31,6.5,3.5,1.16,2
+53,Male,0.9,0.4,238,17,14,6.6,2.9,0.8,1
+18,Male,1.8,0.7,178,35,36,6.8,3.6,1.1,1
+66,Male,11.3,5.6,1110,1250,4929,7,2.4,0.5,1
+46,Female,4.7,2.2,310,62,90,6.4,2.5,0.6,1
+18,Male,0.8,0.2,282,72,140,5.5,2.5,0.8,1
+18,Male,0.8,0.2,282,72,140,5.5,2.5,0.8,1
+15,Male,0.8,0.2,380,25,66,6.1,3.7,1.5,1
+60,Male,0.6,0.1,186,20,21,6.2,3.3,1.1,2
+66,Female,4.2,2.1,159,15,30,7.1,2.2,0.4,1
+30,Male,1.6,0.4,332,84,139,5.6,2.7,0.9,1
+30,Male,1.6,0.4,332,84,139,5.6,2.7,0.9,1
+45,Female,3.5,1.5,189,63,87,5.6,2.9,1,1
+65,Male,0.8,0.2,201,18,22,5.4,2.9,1.1,2
+66,Female,2.9,1.3,168,21,38,5.5,1.8,0.4,1
+65,Male,0.7,0.1,392,20,30,5.3,2.8,1.1,1
+50,Male,0.9,0.2,202,20,26,7.2,4.5,1.66,1
+60,Male,0.8,0.2,286,21,27,7.1,4,1.2,1
+56,Male,1.1,0.5,180,30,42,6.9,3.8,1.2,2
+50,Male,1.6,0.8,218,18,20,5.9,2.9,0.96,1
+46,Female,0.8,0.2,182,20,40,6,2.9,0.9,1
+52,Male,0.6,0.1,178,26,27,6.5,3.6,1.2,2
+34,Male,5.9,2.5,290,45,233,5.6,2.7,0.9,1
+34,Male,8.7,4,298,58,138,5.8,2.4,0.7,1
+32,Male,0.9,0.3,462,70,82,6.2,3.1,1,1
+72,Male,0.7,0.1,196,20,35,5.8,2,0.5,1
+72,Male,0.7,0.1,196,20,35,5.8,2,0.5,1
+50,Male,1.2,0.4,282,36,32,7.2,3.9,1.1,1
+60,Male,11,4.9,750,140,350,5.5,2.1,0.6,1
+60,Male,11.5,5,1050,99,187,6.2,2.8,0.8,1
+60,Male,5.8,2.7,599,43,66,5.4,1.8,0.5,1
+39,Male,1.9,0.9,180,42,62,7.4,4.3,1.38,1
+39,Male,1.9,0.9,180,42,62,7.4,4.3,1.38,1
+48,Male,4.5,2.3,282,13,74,7,2.4,0.52,1
+55,Male,75,3.6,332,40,66,6.2,2.5,0.6,1
+47,Female,3,1.5,292,64,67,5.6,1.8,0.47,1
+60,Male,22.8,12.6,962,53,41,6.9,3.3,0.9,1
+60,Male,8.9,4,950,33,32,6.8,3.1,0.8,1
+72,Male,1.7,0.8,200,28,37,6.2,3,0.93,1
+44,Female,1.9,0.6,298,378,602,6.6,3.3,1,1
+55,Male,14.1,7.6,750,35,63,5,1.6,0.47,1
+31,Male,0.6,0.1,175,48,34,6,3.7,1.6,1
+31,Male,0.6,0.1,175,48,34,6,3.7,1.6,1
+31,Male,0.8,0.2,198,43,31,7.3,4,1.2,1
+55,Male,0.8,0.2,482,112,99,5.7,2.6,0.8,1
+75,Male,14.8,9,1020,71,42,5.3,2.2,0.7,1
+75,Male,10.6,5,562,37,29,5.1,1.8,0.5,1
+75,Male,8,4.6,386,30,25,5.5,1.8,0.48,1
+75,Male,2.8,1.3,250,23,29,2.7,0.9,0.5,1
+75,Male,2.9,1.3,218,33,37,3,1.5,1,1
+65,Male,1.9,0.8,170,36,43,3.8,1.4,0.58,2
+40,Male,0.6,0.1,171,20,17,5.4,2.5,0.8,1
+64,Male,1.1,0.4,201,18,19,6.9,4.1,1.4,1
+38,Male,1.5,0.4,298,60,103,6,3,1,2
+60,Male,3.2,1.8,750,79,145,7.8,3.2,0.69,1
+60,Male,2.1,1,191,114,247,4,1.6,0.6,1
+60,Male,1.9,0.8,614,42,38,4.5,1.8,0.6,1
+48,Female,0.8,0.2,218,32,28,5.2,2.5,0.9,2
+60,Male,6.3,3.2,314,118,114,6.6,3.7,1.27,1
+60,Male,5.8,3,257,107,104,6.6,3.5,1.12,1
+60,Male,2.3,0.6,272,79,51,6.6,3.5,1.1,1
+49,Male,1.3,0.4,206,30,25,6,3.1,1.06,2
+49,Male,2,0.6,209,48,32,5.7,3,1.1,2
+60,Male,2.4,1,1124,30,54,5.2,1.9,0.5,1
+60,Male,2,1.1,664,52,104,6,2.1,0.53,1
+26,Female,0.6,0.2,142,12,32,5.7,2.4,0.75,1
+41,Male,0.9,0.2,169,22,18,6.1,3,0.9,2
+7,Female,27.2,11.8,1420,790,1050,6.1,2,0.4,1
+49,Male,0.6,0.1,218,50,53,5,2.4,0.9,1
+49,Male,0.6,0.1,218,50,53,5,2.4,0.9,1
+38,Female,0.8,0.2,145,19,23,6.1,3.1,1.03,2
+21,Male,1,0.3,142,27,21,6.4,3.5,1.2,2
+21,Male,0.7,0.2,135,27,26,6.4,3.3,1,2
+45,Male,2.5,1.2,163,28,22,7.6,4,1.1,1
+40,Male,3.6,1.8,285,50,60,7,2.9,0.7,1
+40,Male,3.9,1.7,350,950,1500,6.7,3.8,1.3,1
+70,Female,0.9,0.3,220,53,95,6.1,2.8,0.68,1
+45,Female,0.9,0.3,189,23,33,6.6,3.9,,1
+28,Male,0.8,0.3,190,20,14,4.1,2.4,1.4,1
+42,Male,2.7,1.3,219,60,180,7,3.2,0.8,1
+22,Male,2.7,1,160,82,127,5.5,3.1,1.2,2
+8,Female,0.9,0.2,401,25,58,7.5,3.4,0.8,1
+38,Male,1.7,1,180,18,34,7.2,3.6,1,1
+66,Male,0.6,0.2,100,17,148,5,3.3,1.9,2
+55,Male,0.9,0.2,116,36,16,6.2,3.2,1,2
+49,Male,1.1,0.5,159,30,31,7,4.3,1.5,1
+6,Male,0.6,0.1,289,38,30,4.8,2,0.7,2
+37,Male,0.8,0.2,125,41,39,6.4,3.4,1.1,1
+37,Male,0.8,0.2,147,27,46,5,2.5,1,1
+47,Male,0.9,0.2,192,38,24,7.3,4.3,1.4,1
+47,Male,0.9,0.2,265,40,28,8,4,1,1
+50,Male,1.1,0.3,175,20,19,7.1,4.5,1.7,2
+70,Male,1.7,0.5,400,56,44,5.7,3.1,1.1,1
+26,Male,0.6,0.2,120,45,51,7.9,4,1,1
+26,Male,1.3,0.4,173,38,62,8,4,1,1
+68,Female,0.7,0.2,186,18,15,6.4,3.8,1.4,1
+65,Female,1,0.3,202,26,13,5.3,2.6,0.9,2
+46,Male,0.6,0.2,290,26,21,6,3,1,1
+61,Male,1.5,0.6,196,61,85,6.7,3.8,1.3,2
+61,Male,0.8,0.1,282,85,231,8.5,4.3,1,1
+50,Male,2.7,1.6,157,149,156,7.9,3.1,0.6,1
+33,Male,2,1.4,2110,48,89,6.2,3,0.9,1
+40,Female,0.9,0.2,285,32,27,7.7,3.5,0.8,1
+60,Male,1.5,0.6,360,230,298,4.5,2,0.8,1
+22,Male,0.8,0.2,300,57,40,7.9,3.8,0.9,2
+35,Female,0.9,0.3,158,20,16,8,4,1,1
+35,Female,0.9,0.2,190,40,35,7.3,4.7,1.8,2
+40,Male,0.9,0.3,196,69,48,6.8,3.1,0.8,1
+48,Male,0.7,0.2,165,32,30,8,4,1,2
+51,Male,0.8,0.2,230,24,46,6.5,3.1,,1
+29,Female,0.8,0.2,205,30,23,8.2,4.1,1,1
+28,Female,0.9,0.2,316,25,23,8.5,5.5,1.8,1
+54,Male,0.8,0.2,218,20,19,6.3,2.5,0.6,1
+54,Male,0.9,0.2,290,15,18,6.1,2.8,0.8,1
+55,Male,1.8,9,272,22,79,6.1,2.7,0.7,1
+55,Male,0.9,0.2,190,25,28,5.9,2.7,0.8,1
+40,Male,0.7,0.1,202,37,29,5,2.6,1,1
+33,Male,1.2,0.3,498,28,25,7,3,0.7,1
+33,Male,2.1,1.3,480,38,22,6.5,3,0.8,1
+33,Male,0.9,0.8,680,37,40,5.9,2.6,0.8,1
+65,Male,1.1,0.3,258,48,40,7,3.9,1.2,2
+35,Female,0.6,0.2,180,12,15,5.2,2.7,,2
+38,Female,0.7,0.1,152,90,21,7.1,4.2,1.4,2
+38,Male,1.7,0.7,859,89,48,6,3,1,1
+50,Male,0.9,0.3,901,23,17,6.2,3.5,1.2,1
+44,Male,0.8,0.2,335,148,86,5.6,3,1.1,1
+36,Male,0.8,0.2,182,31,34,6.4,3.8,1.4,2
+42,Male,30.5,14.2,285,65,130,5.2,2.1,0.6,1
+42,Male,16.4,8.9,245,56,87,5.4,2,0.5,1
+33,Male,1.5,7,505,205,140,7.5,3.9,1,1
+18,Male,0.8,0.2,228,55,54,6.9,4,1.3,1
+38,Female,0.8,0.2,185,25,21,7,3,0.7,1
+38,Male,0.8,0.2,247,55,92,7.4,4.3,1.38,2
+4,Male,0.9,0.2,348,30,34,8,4,1,2
+62,Male,1.2,0.4,195,38,54,6.3,3.8,1.5,1
+43,Female,0.9,0.3,140,12,29,7.4,3.5,1.8,1
+40,Male,14.5,6.4,358,50,75,5.7,2.1,0.5,1
+26,Male,0.6,0.1,110,15,20,2.8,1.6,1.3,1
+37,Male,0.7,0.2,235,96,54,9.5,4.9,1,1
+4,Male,0.8,0.2,460,152,231,6.5,3.2,0.9,2
+21,Male,18.5,9.5,380,390,500,8.2,4.1,1,1
+30,Male,0.7,0.2,262,15,18,9.6,4.7,1.2,1
+33,Male,1.8,0.8,196,25,22,8,4,1,1
+26,Male,1.9,0.8,180,22,19,8.2,4.1,1,2
+35,Male,0.9,0.2,190,25,20,6.4,3.6,1.2,2
+60,Male,2,0.8,190,45,40,6,2.8,0.8,1
+45,Male,2.2,0.8,209,25,20,8,4,1,1
+48,Female,1,1.4,144,18,14,8.3,4.2,1,1
+58,Male,0.8,0.2,123,56,48,6,3,1,1
+50,Male,0.7,0.2,192,18,15,7.4,4.2,1.3,2
+50,Male,0.7,0.2,188,12,14,7,3.4,0.9,1
+18,Male,1.3,0.7,316,10,21,6,2.1,0.5,2
+18,Male,0.9,0.3,300,30,48,8,4,1,1
+13,Male,1.5,0.5,575,29,24,7.9,3.9,0.9,1
+34,Female,0.8,0.2,192,15,12,8.6,4.7,1.2,1
+43,Male,1.3,0.6,155,15,20,8,4,1,2
+50,Female,1,0.5,239,16,39,7.5,3.7,0.9,1
+57,Male,4.5,2.3,315,120,105,7,4,1.3,1
+45,Female,1,0.3,250,48,44,8.6,4.3,1,1
+60,Male,0.7,0.2,174,32,14,7.8,4.2,1.1,2
+45,Male,0.6,0.2,245,22,24,7.1,3.4,0.9,1
+23,Male,1.1,0.5,191,37,41,7.7,4.3,1.2,2
+22,Male,2.4,1,340,25,21,8.3,4.5,1.1,1
+22,Male,0.6,0.2,202,78,41,8,3.9,0.9,1
+74,Female,0.9,0.3,234,16,19,7.9,4,1,1
+25,Female,0.9,0.3,159,24,25,6.9,4.4,1.7,2
+31,Female,1.1,0.3,190,26,15,7.9,3.8,0.9,1
+24,Female,0.9,0.2,195,40,35,7.4,4.1,1.2,2
+58,Male,0.8,0.2,180,32,25,8.2,4.4,1.1,2
+51,Female,0.9,0.2,280,21,30,6.7,3.2,0.8,1
+50,Female,1.7,0.6,430,28,32,6.8,3.5,1,1
+50,Male,0.7,0.2,206,18,17,8.4,4.2,1,2
+55,Female,0.8,0.2,155,21,17,6.9,3.8,1.4,1
+54,Female,1.4,0.7,195,36,16,7.9,3.7,0.9,2
+48,Male,1.6,1,588,74,113,7.3,2.4,0.4,1
+30,Male,0.8,0.2,174,21,47,4.6,2.3,1,1
+45,Female,0.8,0.2,165,22,18,8.2,4.1,1,1
+48,Female,1.1,0.7,527,178,250,8,4.2,1.1,1
+51,Male,0.8,0.2,175,48,22,8.1,4.6,1.3,1
+54,Female,23.2,12.6,574,43,47,7.2,3.5,0.9,1
+27,Male,1.3,0.6,106,25,54,8.5,4.8,,2
+30,Female,0.8,0.2,158,25,22,7.9,4.5,1.3,2
+26,Male,2,0.9,195,24,65,7.8,4.3,1.2,1
+22,Male,0.9,0.3,179,18,21,6.7,3.7,1.2,2
+44,Male,0.9,0.2,182,29,82,7.1,3.7,1,2
+35,Male,0.7,0.2,198,42,30,6.8,3.4,1,1
+38,Male,3.7,2.2,216,179,232,7.8,4.5,1.3,1
+14,Male,0.9,0.3,310,21,16,8.1,4.2,1,2
+30,Female,0.7,0.2,63,31,27,5.8,3.4,1.4,1
+30,Female,0.8,0.2,198,30,58,5.2,2.8,1.1,1
+36,Male,1.7,0.5,205,36,34,7.1,3.9,1.2,1
+12,Male,0.8,0.2,302,47,67,6.7,3.5,1.1,2
+60,Male,2.6,1.2,171,42,37,5.4,2.7,1,1
+42,Male,0.8,0.2,158,27,23,6.7,3.1,0.8,2
+36,Female,1.2,0.4,358,160,90,8.3,4.4,1.1,2
+24,Male,3.3,1.6,174,11,33,7.6,3.9,1,2
+43,Male,0.8,0.2,192,29,20,6,2.9,0.9,2
+21,Male,0.7,0.2,211,14,23,7.3,4.1,1.2,2
+26,Male,2,0.9,157,54,68,6.1,2.7,0.8,1
+26,Male,1.7,0.6,210,62,56,5.4,2.2,0.6,1
+26,Male,7.1,3.3,258,80,113,6.2,2.9,0.8,1
+36,Female,0.7,0.2,152,21,25,5.9,3.1,1.1,2
+13,Female,0.7,0.2,350,17,24,7.4,4,1.1,1
+13,Female,0.7,0.1,182,24,19,8.9,4.9,1.2,1
+75,Male,6.7,3.6,458,198,143,6.2,3.2,1,1
+75,Male,2.5,1.2,375,85,68,6.4,2.9,0.8,1
+75,Male,1.8,0.8,405,79,50,6.1,2.9,0.9,1
+75,Male,1.4,0.4,215,50,30,5.9,2.6,0.7,1
+75,Male,0.9,0.2,206,44,33,6.2,2.9,0.8,1
+36,Female,0.8,0.2,650,70,138,6.6,3.1,0.8,1
+35,Male,0.8,0.2,198,36,32,7,4,1.3,2
+70,Male,3.1,1.6,198,40,28,5.6,2,0.5,1
+37,Male,0.8,0.2,195,60,40,8.2,5,1.5,2
+60,Male,2.9,1.3,230,32,44,5.6,2,0.5,1
+46,Male,0.6,0.2,115,14,11,6.9,3.4,0.9,1
+38,Male,0.7,0.2,216,349,105,7,3.5,1,1
+70,Male,1.3,0.4,358,19,14,6.1,2.8,0.8,1
+49,Female,0.8,0.2,158,19,15,6.6,3.6,1.2,2
+37,Male,1.8,0.8,145,62,58,5.7,2.9,1,1
+37,Male,1.3,0.4,195,41,38,5.3,2.1,0.6,1
+26,Female,0.7,0.2,144,36,33,8.2,4.3,1.1,1
+48,Female,1.4,0.8,621,110,176,7.2,3.9,1.1,1
+48,Female,0.8,0.2,150,25,23,7.5,3.9,1,1
+19,Male,1.4,0.8,178,13,26,8,4.6,1.3,2
+33,Male,0.7,0.2,256,21,30,8.5,3.9,0.8,1
+33,Male,2.1,0.7,205,50,38,6.8,3,0.7,1
+37,Male,0.7,0.2,176,28,34,5.6,2.6,0.8,1
+69,Female,0.8,0.2,146,42,70,8.4,4.9,1.4,2
+24,Male,0.7,0.2,218,47,26,6.6,3.3,1,1
+65,Female,0.7,0.2,182,23,28,6.8,2.9,0.7,2
+55,Male,1.1,0.3,215,21,15,6.2,2.9,0.8,2
+42,Female,0.9,0.2,165,26,29,8.5,4.4,1,2
+21,Male,0.8,0.2,183,33,57,6.8,3.5,1,2
+40,Male,0.7,0.2,176,28,43,5.3,2.4,0.8,2
+16,Male,0.7,0.2,418,28,35,7.2,4.1,1.3,2
+60,Male,2.2,1,271,45,52,6.1,2.9,0.9,2
+42,Female,0.8,0.2,182,22,20,7.2,3.9,1.1,1
+58,Female,0.8,0.2,130,24,25,7,4,1.3,1
+54,Female,22.6,11.4,558,30,37,7.8,3.4,0.8,1
+33,Male,0.8,0.2,135,30,29,7.2,4.4,1.5,2
+48,Male,0.7,0.2,326,29,17,8.7,5.5,1.7,1
+25,Female,0.7,0.1,140,32,25,7.6,4.3,1.3,2
+56,Female,0.7,0.1,145,26,23,7,4,1.3,2
+47,Male,3.5,1.6,206,32,31,6.8,3.4,1,1
+33,Male,0.7,0.1,168,35,33,7,3.7,1.1,1
+20,Female,0.6,0.2,202,12,13,6.1,3,0.9,2
+50,Female,0.7,0.1,192,20,41,7.3,3.3,0.8,1
+72,Male,0.7,0.2,185,16,22,7.3,3.7,1,2
+50,Male,1.7,0.8,331,36,53,7.3,3.4,0.9,1
+39,Male,0.6,0.2,188,28,43,8.1,3.3,0.6,1
+58,Female,0.7,0.1,172,27,22,6.7,3.2,0.9,1
+60,Female,1.4,0.7,159,10,12,4.9,2.5,1,2
+34,Male,3.7,2.1,490,115,91,6.5,2.8,0.7,1
+50,Male,0.8,0.2,152,29,30,7.4,4.1,1.3,1
+38,Male,2.7,1.4,105,25,21,7.5,4.2,1.2,2
+51,Male,0.8,0.2,160,34,20,6.9,3.7,1.1,1
+46,Male,0.8,0.2,160,31,40,7.3,3.8,1.1,1
+72,Male,0.6,0.1,102,31,35,6.3,3.2,1,1
+72,Male,0.8,0.2,148,23,35,6,3,1,1
+75,Male,0.9,0.2,162,25,20,6.9,3.7,1.1,1
+41,Male,7.5,4.3,149,94,92,6.3,3.1,0.9,1
+41,Male,2.7,1.3,580,142,68,8,4,1,1
+48,Female,1,0.3,310,37,56,5.9,2.5,0.7,1
+45,Male,0.8,0.2,140,24,20,6.3,3.2,1,2
+74,Male,1,0.3,175,30,32,6.4,3.4,1.1,1
+78,Male,1,0.3,152,28,70,6.3,3.1,0.9,1
+38,Male,0.8,0.2,208,25,50,7.1,3.7,1,1
+27,Male,1,0.2,205,137,145,6,3,1,1
+66,Female,0.7,0.2,162,24,20,6.4,3.2,1,2
+50,Male,7.3,3.7,92,44,236,6.8,1.6,0.3,1
+42,Female,0.5,0.1,162,155,108,8.1,4,0.9,1
+65,Male,0.7,0.2,199,19,22,6.3,3.6,1.3,2
+22,Male,0.8,0.2,198,20,26,6.8,3.9,1.3,1
+31,Female,0.8,0.2,215,15,21,7.6,4,1.1,1
+45,Male,0.7,0.2,180,18,58,6.7,3.7,1.2,2
+12,Male,1,0.2,719,157,108,7.2,3.7,1,1
+48,Male,2.4,1.1,554,141,73,7.5,3.6,0.9,1
+48,Male,5,2.6,555,284,190,6.5,3.3,1,1
+18,Male,1.4,0.6,215,440,850,5,1.9,0.6,1
+23,Female,2.3,0.8,509,28,44,6.9,2.9,0.7,2
+65,Male,4.9,2.7,190,33,71,7.1,2.9,0.7,1
+48,Male,0.7,0.2,208,15,30,4.6,2.1,0.8,2
+65,Male,1.4,0.6,260,28,24,5.2,2.2,0.7,2
+70,Male,1.3,0.3,690,93,40,3.6,2.7,0.7,1
+70,Male,0.6,0.1,862,76,180,6.3,2.7,0.75,1
+11,Male,0.7,0.1,592,26,29,7.1,4.2,1.4,2
+50,Male,4.2,2.3,450,69,50,7,3,0.7,1
+55,Female,8.2,3.9,1350,52,65,6.7,2.9,0.7,1
+55,Female,10.9,5.1,1350,48,57,6.4,2.3,0.5,1
+26,Male,1,0.3,163,48,71,7.1,3.7,1,2
+41,Male,1.2,0.5,246,34,42,6.9,3.4,0.97,1
+53,Male,1.6,0.9,178,44,59,6.5,3.9,1.5,2
+32,Female,0.7,0.1,240,12,15,7,3,0.7,1
+58,Male,0.4,0.1,100,59,126,4.3,2.5,1.4,1
+45,Male,1.3,0.6,166,49,42,5.6,2.5,0.8,2
+65,Male,0.9,0.2,170,33,66,7,3,0.75,1
+52,Female,0.6,0.1,194,10,12,6.9,3.3,0.9,2
+73,Male,1.9,0.7,1750,102,141,5.5,2,0.5,1
+53,Female,0.7,0.1,182,20,33,4.8,1.9,0.6,1
+47,Female,0.8,0.2,236,10,13,6.7,2.9,0.76,2
+29,Male,0.7,0.2,165,55,87,7.5,4.6,1.58,1
+41,Female,0.9,0.2,201,31,24,7.6,3.8,1,2
+30,Female,0.7,0.2,194,32,36,7.5,3.6,0.92,2
+17,Female,0.5,0.1,206,28,21,7.1,4.5,1.7,2
+23,Male,1,0.3,212,41,80,6.2,3.1,1,1
+35,Male,1.6,0.7,157,15,44,5.2,2.5,0.9,1
+65,Male,0.8,0.2,162,30,90,3.8,1.4,0.5,1
+42,Female,0.8,0.2,168,25,18,6.2,3.1,1,1
+49,Female,0.8,0.2,198,23,20,7,4.3,1.5,1
+42,Female,2.3,1.1,292,29,39,4.1,1.8,0.7,1
+42,Female,7.4,3.6,298,52,102,4.6,1.9,0.7,1
+42,Female,0.7,0.2,152,35,81,6.2,3.2,1.06,1
+61,Male,0.8,0.2,163,18,19,6.3,2.8,0.8,2
+17,Male,0.9,0.2,279,40,46,7.3,4,1.2,2
+54,Male,0.8,0.2,181,35,20,5.5,2.7,0.96,1
+45,Female,23.3,12.8,1550,425,511,7.7,3.5,0.8,1
+48,Female,0.8,0.2,142,26,25,6,2.6,0.7,1
+48,Female,0.9,0.2,173,26,27,6.2,3.1,1,1
+65,Male,7.9,4.3,282,50,72,6,3,1,1
+35,Male,0.8,0.2,279,20,25,7.2,3.2,0.8,1
+58,Male,0.9,0.2,1100,25,36,7.1,3.5,0.9,1
+46,Male,0.7,0.2,224,40,23,7.1,3,0.7,1
+28,Male,0.6,0.2,159,15,16,7,3.5,1,2
+21,Female,0.6,0.1,186,25,22,6.8,3.4,1,1
+32,Male,0.7,0.2,189,22,43,7.4,3.1,0.7,2
+61,Male,0.8,0.2,192,28,35,6.9,3.4,0.9,2
+26,Male,6.8,3.2,140,37,19,3.6,0.9,0.3,1
+65,Male,1.1,0.5,686,16,46,5.7,1.5,0.35,1
+22,Female,2.2,1,215,159,51,5.5,2.5,0.8,1
+28,Female,0.8,0.2,309,55,23,6.8,4.1,1.51,1
+38,Male,0.7,0.2,110,22,18,6.4,2.5,0.64,1
+25,Male,0.8,0.1,130,23,42,8,4,1,1
+45,Female,0.7,0.2,164,21,53,4.5,1.4,0.45,2
+45,Female,0.6,0.1,270,23,42,5.1,2,0.5,2
+28,Female,0.6,0.1,137,22,16,4.9,1.9,0.6,2
+28,Female,1,0.3,90,18,108,6.8,3.1,0.8,2
+66,Male,1,0.3,190,30,54,5.3,2.1,0.6,1
+66,Male,0.8,0.2,165,22,32,4.4,2,0.8,1
+66,Male,1.1,0.5,167,13,56,7.1,4.1,1.36,1
+49,Female,0.6,0.1,185,17,26,6.6,2.9,0.7,2
+42,Male,0.7,0.2,197,64,33,5.8,2.4,0.7,2
+42,Male,1,0.3,154,38,21,6.8,3.9,1.3,2
+35,Male,2,1.1,226,33,135,6,2.7,0.8,2
+38,Male,2.2,1,310,119,42,7.9,4.1,1,2
+38,Male,0.9,0.3,310,15,25,5.5,2.7,1,1
+55,Male,0.6,0.2,220,24,32,5.1,2.4,0.88,1
+33,Male,7.1,3.7,196,622,497,6.9,3.6,1.09,1
+33,Male,3.4,1.6,186,779,844,7.3,3.2,0.7,1
+7,Male,0.5,0.1,352,28,51,7.9,4.2,1.1,2
+45,Male,2.3,1.3,282,132,368,7.3,4,1.2,1
+45,Male,1.1,0.4,92,91,188,7.2,3.8,1.11,1
+30,Male,0.8,0.2,182,46,57,7.8,4.3,1.2,2
+62,Male,5,2.1,103,18,40,5,2.1,1.72,1
+22,Female,6.7,3.2,850,154,248,6.2,2.8,0.8,1
+42,Female,0.8,0.2,195,18,15,6.7,3,0.8,1
+32,Male,0.7,0.2,276,102,190,6,2.9,0.93,1
+60,Male,0.7,0.2,171,31,26,7,3.5,1,2
+65,Male,0.8,0.1,146,17,29,5.9,3.2,1.18,2
+53,Female,0.8,0.2,193,96,57,6.7,3.6,1.16,1
+27,Male,1,0.3,180,56,111,6.8,3.9,1.85,2
+35,Female,1,0.3,805,133,103,7.9,3.3,0.7,1
+65,Male,0.7,0.2,265,30,28,5.2,1.8,0.52,2
+25,Male,0.7,0.2,185,196,401,6.5,3.9,1.5,1
+32,Male,0.7,0.2,165,31,29,6.1,3,0.96,2
+24,Male,1,0.2,189,52,31,8,4.8,1.5,1
+67,Male,2.2,1.1,198,42,39,7.2,3,0.7,1
+68,Male,1.8,0.5,151,18,22,6.5,4,1.6,1
+55,Male,3.6,1.6,349,40,70,7.2,2.9,0.6,1
+70,Male,2.7,1.2,365,62,55,6,2.4,0.6,1
+36,Male,2.8,1.5,305,28,76,5.9,2.5,0.7,1
+42,Male,0.8,0.2,127,29,30,4.9,2.7,1.2,1
+53,Male,19.8,10.4,238,39,221,8.1,2.5,0.4,1
+32,Male,30.5,17.1,218,39,79,5.5,2.7,0.9,1
+32,Male,32.6,14.1,219,95,235,5.8,3.1,1.1,1
+56,Male,17.7,8.8,239,43,185,5.6,2.4,0.7,1
+50,Male,0.9,0.3,194,190,73,7.5,3.9,1,1
+46,Male,18.4,8.5,450,119,230,7.5,3.3,0.7,1
+46,Male,20,10,254,140,540,5.4,3,1.2,1
+37,Female,0.8,0.2,205,31,36,9.2,4.6,1,2
+45,Male,2.2,1.6,320,37,48,6.8,3.4,1,1
+56,Male,1,0.3,195,22,28,5.8,2.6,0.8,2
+69,Male,0.9,0.2,215,32,24,6.9,3,0.7,1
+49,Male,1,0.3,230,48,58,8.4,4.2,1,1
+49,Male,3.9,2.1,189,65,181,6.9,3,0.7,1
+60,Male,0.9,0.3,168,16,24,6.7,3,0.8,1
+28,Male,0.9,0.2,215,50,28,8,4,1,1
+45,Male,2.9,1.4,210,74,68,7.2,3.6,1,1
+35,Male,26.3,12.1,108,168,630,9.2,2,0.3,1
+62,Male,1.8,0.9,224,69,155,8.6,4,0.8,1
+55,Male,4.4,2.9,230,14,25,7.1,2.1,0.4,1
+46,Female,0.8,0.2,185,24,15,7.9,3.7,0.8,1
+50,Male,0.6,0.2,137,15,16,4.8,2.6,1.1,1
+29,Male,0.8,0.2,156,12,15,6.8,3.7,1.1,2
+53,Female,0.9,0.2,210,35,32,8,3.9,0.9,2
+46,Male,9.4,5.2,268,21,63,6.4,2.8,0.8,1
+40,Male,3.5,1.6,298,68,200,7.1,3.4,0.9,1
+45,Male,1.7,0.8,315,12,38,6.3,2.1,0.5,1
+55,Male,3.3,1.5,214,54,152,5.1,1.8,0.5,1
+22,Female,1.1,0.3,138,14,21,7,3.8,1.1,2
+40,Male,30.8,18.3,285,110,186,7.9,2.7,0.5,1
+62,Male,0.7,0.2,162,12,17,8.2,3.2,0.6,2
+46,Female,1.4,0.4,298,509,623,3.6,1,0.3,1
+39,Male,1.6,0.8,230,88,74,8,4,1,2
+60,Male,19.6,9.5,466,46,52,6.1,2,0.4,1
+46,Male,15.8,7.2,227,67,220,6.9,2.6,0.6,1
+10,Female,0.8,0.1,395,25,75,7.6,3.6,0.9,1
+52,Male,1.8,0.8,97,85,78,6.4,2.7,0.7,1
+65,Female,0.7,0.2,406,24,45,7.2,3.5,0.9,2
+42,Male,0.8,0.2,114,21,23,7,3,0.7,2
+42,Male,0.8,0.2,198,29,19,6.6,3,0.8,2
+62,Male,0.7,0.2,173,46,47,7.3,4.1,1.2,2
+40,Male,1.2,0.6,204,23,27,7.6,4,1.1,1
+54,Female,5.5,3.2,350,67,42,7,3.2,0.8,1
+45,Female,0.7,0.2,153,41,42,4.5,2.2,0.9,2
+45,Male,20.2,11.7,188,47,32,5.4,2.3,0.7,1
+50,Female,27.7,10.8,380,39,348,7.1,2.3,0.4,1
+42,Male,11.1,6.1,214,60,186,6.9,2.8,2.8,1
+40,Female,2.1,1,768,74,141,7.8,4.9,1.6,1
+46,Male,3.3,1.5,172,25,41,5.6,2.4,0.7,1
+29,Male,1.2,0.4,160,20,22,6.2,3,0.9,2
+45,Male,0.6,0.1,196,29,30,5.8,2.9,1,1
+46,Male,10.2,4.2,232,58,140,7,2.7,0.6,1
+73,Male,1.8,0.9,220,20,43,6.5,3,0.8,1
+55,Male,0.8,0.2,290,139,87,7,3,0.7,1
+51,Male,0.7,0.1,180,25,27,6.1,3.1,1,1
+51,Male,2.9,1.2,189,80,125,6.2,3.1,1,1
+51,Male,4,2.5,275,382,330,7.5,4,1.1,1
+26,Male,42.8,19.7,390,75,138,7.5,2.6,0.5,1
+66,Male,15.2,7.7,356,321,562,6.5,2.2,0.4,1
+66,Male,16.6,7.6,315,233,384,6.9,2,0.4,1
+66,Male,17.3,8.5,388,173,367,7.8,2.6,0.5,1
+64,Male,1.4,0.5,298,31,83,7.2,2.6,0.5,1
+38,Female,0.6,0.1,165,22,34,5.9,2.9,0.9,2
+43,Male,22.5,11.8,143,22,143,6.6,2.1,0.46,1
+50,Female,1,0.3,191,22,31,7.8,4,1,2
+52,Male,2.7,1.4,251,20,40,6,1.7,0.39,1
+20,Female,16.7,8.4,200,91,101,6.9,3.5,1.02,1
+16,Male,7.7,4.1,268,213,168,7.1,4,1.2,1
+16,Male,2.6,1.2,236,131,90,5.4,2.6,0.9,1
+90,Male,1.1,0.3,215,46,134,6.9,3,0.7,1
+32,Male,15.6,9.5,134,54,125,5.6,4,2.5,1
+32,Male,3.7,1.6,612,50,88,6.2,1.9,0.4,1
+32,Male,12.1,6,515,48,92,6.6,2.4,0.5,1
+32,Male,25,13.7,560,41,88,7.9,2.5,2.5,1
+32,Male,15,8.2,289,58,80,5.3,2.2,0.7,1
+32,Male,12.7,8.4,190,28,47,5.4,2.6,0.9,1
+60,Male,0.5,0.1,500,20,34,5.9,1.6,0.37,2
+40,Male,0.6,0.1,98,35,31,6,3.2,1.1,1
+52,Male,0.8,0.2,245,48,49,6.4,3.2,1,1
+31,Male,1.3,0.5,184,29,32,6.8,3.4,1,1
+38,Male,1,0.3,216,21,24,7.3,4.4,1.5,2&quot;)</code></pre></details><p>prepare_data reads the CSV with explicit types, checks the schema, converts invalid values to missing and assigns the two outcome labels. It returns the raw rows, cleaned rows, missing counts and audit. The summary functions take numeric vectors or groups and return valid counts, quartiles, means and spread.</p><details><summary>View data preprocessing functions</summary><pre><code>project_title &lt;- &quot;Liver Disease in Routine Blood Tests&quot;
+dataset_url &lt;- &quot;https://doi.org/10.24432/C5D02C&quot;
+team &lt;- data.frame(Student = c(&quot;Hossam Elsabbagh&quot;, &quot;Mohamed Islam&quot;, &quot;Ammar Ahmed&quot;, &quot;Abdelrahman Elsayed&quot;),
+                   ID = c(&quot;202202228&quot;, &quot;202201690&quot;, &quot;202300877&quot;, &quot;202202049&quot;))
+disease_levels &lt;- c(&quot;Liver Disease&quot;, &quot;No Liver Disease&quot;)
+source_columns &lt;- c(&quot;Age&quot;, &quot;Gender&quot;, &quot;Total_Bilirubin&quot;, &quot;Direct_Bilirubin&quot;,
+                    &quot;Alkaline_Phosphotase&quot;, &quot;Alamine_Aminotransferase&quot;,
+                    &quot;Aspartate_Aminotransferase&quot;, &quot;Total_Protiens&quot;, &quot;Albumin&quot;,
+                    &quot;Albumin_and_Globulin_Ratio&quot;, &quot;Dataset&quot;)
+field_names &lt;- c(&quot;age&quot;, &quot;gender&quot;, &quot;total_bilirubin&quot;, &quot;direct_bilirubin&quot;, &quot;alp&quot;,
+                 &quot;alt&quot;, &quot;ast&quot;, &quot;total_protein&quot;, &quot;albumin&quot;, &quot;ag_ratio&quot;, &quot;disease&quot;)
+dictionary &lt;- data.frame(
+  Variable = field_names,
+  Label = c(&quot;Age&quot;, &quot;Gender&quot;, &quot;Total bilirubin&quot;, &quot;Direct bilirubin&quot;,
+            &quot;Alkaline phosphatase&quot;, &quot;ALT&quot;, &quot;AST&quot;, &quot;Total protein&quot;,
+            &quot;Albumin&quot;, &quot;Albumin-to-globulin ratio&quot;, &quot;Disease status&quot;),
+  Description = c(&quot;Age at record, top-coded at 90&quot;, &quot;Recorded Female or Male category&quot;,
+                  &quot;Total serum bilirubin&quot;, &quot;Direct serum bilirubin&quot;, &quot;Alkaline phosphatase activity&quot;,
+                  &quot;Alanine aminotransferase activity&quot;, &quot;Aspartate aminotransferase activity&quot;,
+                  &quot;Total serum protein&quot;, &quot;Serum albumin concentration&quot;, &quot;Reported albumin/globulin ratio&quot;,
+                  &quot;Expert label: 1 = Liver Disease, 2 = No Liver Disease&quot;),
+  Units = c(&quot;years&quot;, &quot;-&quot;, rep(&quot;mg/dL*&quot;, 2), rep(&quot;U/L*&quot;, 3),
+            rep(&quot;g/dL*&quot;, 2), &quot;unitless&quot;, &quot;-&quot;),
+  Type = c(&quot;integer&quot;, &quot;factor&quot;, rep(&quot;numeric&quot;, 8), &quot;factor&quot;),
+  stringsAsFactors = FALSE
+)
+measurements &lt;- field_names[dictionary$Type != &quot;factor&quot;]
+variable_label &lt;- function(x, units = TRUE) {
+  index &lt;- match(x, dictionary$Variable)
+  label &lt;- dictionary$Label[index]
+  unit &lt;- dictionary$Units[index]
+  ifelse(is.na(index), x, ifelse(units &amp; !unit %in% c(&quot;-&quot;, &quot;unitless&quot;),
+                                paste0(label, &quot; (&quot;, sub(&quot;\\*&quot;, &quot;&quot;, unit), &quot;)&quot;), label))
+}
+fmt &lt;- function(x, digits = 2) formatC(x, digits = digits, format = &quot;f&quot;)
+pct &lt;- function(x, digits = 1) paste0(fmt(100 * x, digits), &quot;%&quot;)
+p_display &lt;- function(x) format.pval(x, digits = 3, eps = 1e-16)
+unit_note &lt;- &quot;* Conventional lab units are shown for readability. UCI does not supply assay units or lab reference ranges.&quot;
+limitations &lt;- c(
+  &quot;This regional observational sample does not estimate prevalence for India or for the general population.&quot;,
+  &quot;Selection and referral could influence the class imbalance. Sex, age, and clinical factors may confound crude associations.&quot;,
+  &quot;No patient identifiers or collection dates are provided. Exact duplicates may be separate patients and independence cannot be confirmed.&quot;,
+  &quot;Four missing ratios are handled with available observations. Skewed laboratory values and extreme records can influence means.&quot;,
+  &quot;The exploratory comparisons are unadjusted and numerous. The additional albumin claim was formulated using the available data.&quot;,
+  &quot;The simulation treats the supplied Age records as a finite empirical benchmark. Its sampling is with replacement.&quot;,
+  &quot;The reported laboratory patterns are suitable for statistical discussion only. They do not establish diagnostic thresholds.&quot;
+)
+
+# Accept the supplied CSV path; return typed data and a reproducible audit.
+prepare_data &lt;- function(path) {
+  raw &lt;- readr::read_csv(path, show_col_types = FALSE, na = c(&quot;&quot;, &quot;NA&quot;, &quot;?&quot;),
+                        col_types = readr::cols(.default = readr::col_double(),
+                                               Age = readr::col_integer(), Gender = readr::col_character(),
+                                               Dataset = readr::col_integer()))
+  stopifnot(identical(names(raw), source_columns))
+  readr::stop_for_problems(raw)
+  data &lt;- raw
+  # Preserve the raw table and use consistent names in the analysis copy.
+  names(data) &lt;- field_names
+  invalid &lt;- setNames(integer(length(field_names)), field_names)
+  # Mark impossible values without removing observations from unrelated analyses.
+  for (v in measurements) {
+    bad &lt;- !is.na(data[[v]]) &amp; (!is.finite(data[[v]]) | data[[v]] &lt; 0)
+    if (v == &quot;age&quot;) bad &lt;- bad | (!is.na(data[[v]]) &amp; data[[v]] &gt; 90)
+    invalid[v] &lt;- sum(bad)
+    data[[v]][bad] &lt;- NA
+  }
+  invalid[&quot;gender&quot;] &lt;- sum(!is.na(data$gender) &amp; !data$gender %in% c(&quot;Female&quot;, &quot;Male&quot;))
+  invalid[&quot;disease&quot;] &lt;- sum(!is.na(data$disease) &amp; !data$disease %in% 1:2)
+  # Keep disease first so all contrasts have the same direction.
+  data$gender &lt;- factor(data$gender, levels = c(&quot;Female&quot;, &quot;Male&quot;))
+  data$disease &lt;- factor(data$disease, levels = 1:2, labels = disease_levels)
+  missing &lt;- data.frame(Variable = dictionary$Label, Original = as.integer(colSums(is.na(raw))),
+                        Invalid_recoded = unname(invalid), Cleaned = as.integer(colSums(is.na(data))))
+  audit &lt;- data.frame(
+    Measure = c(&quot;Original rows&quot;, &quot;Columns including target&quot;, &quot;Original missing cells&quot;, &quot;Rows with missing fields&quot;,
+                &quot;Exact repeats beyond first&quot;, &quot;Rows in repeat sets&quot;, &quot;Invalid cells recoded NA&quot;,
+                &quot;Direct bilirubin above total&quot;, &quot;Albumin above total protein&quot;, &quot;Rows excluded&quot;, &quot;Final rows&quot;),
+    Value = c(nrow(raw), ncol(raw), sum(is.na(raw)), sum(!complete.cases(raw)), sum(duplicated(raw)),
+              sum(duplicated(raw) | duplicated(raw, fromLast = TRUE)), sum(invalid),
+              sum(data$direct_bilirubin &gt; data$total_bilirubin, na.rm = TRUE),
+              sum(data$albumin &gt; data$total_protein, na.rm = TRUE), 0, nrow(data))
+  )
+  list(raw = raw, data = data, audit = audit, missing = missing)
+}
+
+# Summarize one numeric vector, reporting its effective sample size and shape.
+describe &lt;- function(x) {
+  x &lt;- x[is.finite(x)]
+  n &lt;- length(x)
+  if (!n) return(setNames(c(0, rep(NA_real_, 9)),
+                         c(&quot;n&quot;, &quot;mean&quot;, &quot;median&quot;, &quot;sd&quot;, &quot;min&quot;, &quot;q1&quot;, &quot;q3&quot;, &quot;max&quot;, &quot;IQR_flags&quot;, &quot;skewness&quot;)))
+  q &lt;- quantile(x, c(.25, .75), names = FALSE)
+  spread &lt;- diff(q)
+  s &lt;- sd(x)
+  c(n = n, mean = mean(x), median = median(x), sd = s, min = min(x),
+    q1 = q[1], q3 = q[2], max = max(x),
+    IQR_flags = sum(x &lt; q[1] - 1.5 * spread | x &gt; q[2] + 1.5 * spread),
+    skewness = if (is.finite(s) &amp;&amp; s &gt; 0) mean((x - mean(x))^3) / mean((x - mean(x))^2)^1.5 else NA_real_)
+}
+describe_all &lt;- function(data) {
+  result &lt;- as.data.frame(t(vapply(data[measurements], describe, numeric(10))))
+  data.frame(Variable = variable_label(rownames(result)), result, row.names = NULL, check.names = FALSE)
+}
+group_describe &lt;- function(data, value, group = &quot;disease&quot;) {
+  vectors &lt;- split(data[[value]], data[[group]], drop = TRUE)
+  if (!length(vectors)) return(data.frame(Group = character(), n = integer()))
+  data.frame(Group = names(vectors),
+             as.data.frame(t(vapply(vectors, describe, numeric(10)))), row.names = NULL)
+}
+disease_distribution &lt;- function(data) {
+  counts &lt;- table(data$disease)
+  data.frame(Group = names(counts), n = as.integer(counts),
+             Proportion = as.numeric(counts) / sum(counts), Percent = as.numeric(counts) * 100 / sum(counts))
+}
+disease_rates &lt;- function(data, group) {
+  subsets &lt;- split(data$disease, data[[group]], drop = TRUE)
+  n &lt;- vapply(subsets, function(x) sum(!is.na(x)), integer(1))
+  cases &lt;- vapply(subsets, function(x) sum(x == disease_levels[1], na.rm = TRUE), integer(1))
+  data.frame(Group = names(n), n = unname(n), Cases = unname(cases),
+             No_disease = unname(n - cases), Proportion = unname(cases / n))
+}
+audit_value &lt;- function(audit, label) audit$Value[match(label, audit$Measure)]</code></pre></details>
+<p>Chart helpers take data and variable names and return ggplot objects. Box plots compare spread and medians. The mean marker shows how extreme values shift the average. Log axes change only the display.</p><details><summary>View plotting functions functions</summary><pre><code>library(ggplot2)
+disease_colors &lt;- c(&quot;Liver Disease&quot; = &quot;#087E81&quot;, &quot;No Liver Disease&quot; = &quot;#5168AA&quot;)
+gender_colors &lt;- c(&quot;Female&quot; = &quot;#8251A1&quot;, &quot;Male&quot; = &quot;#297099&quot;)
+accent &lt;- &quot;#087E81&quot;
+ink &lt;- &quot;#142C42&quot;
+covered_colors &lt;- c(&quot;Contains mean&quot; = &quot;#087E81&quot;, &quot;Misses mean&quot; = &quot;#B44C36&quot;)
+
+chart_theme &lt;- function() {
+  theme_minimal(base_size = 13) +
+    theme(plot.background = element_rect(fill = &quot;white&quot;, color = NA),
+          text = element_text(color = ink), axis.text = element_text(color = &quot;#405970&quot;),
+          plot.title = element_text(face = &quot;bold&quot;, size = 17, margin = margin(b = 5)),
+          plot.subtitle = element_text(color = &quot;#405970&quot;, size = 11, margin = margin(b = 10)),
+          panel.grid.minor = element_blank(), panel.grid.major.x = element_blank(),
+          legend.position = &quot;bottom&quot;, legend.title = element_blank(),
+          plot.margin = margin(12, 16, 10, 14))
+}
+group_scales &lt;- function(group) {
+  pal &lt;- switch(group, disease = disease_colors, gender = gender_colors, NULL)
+  if (is.null(pal)) return(list())
+  list(scale_fill_manual(values = pal), scale_color_manual(values = pal))
+}
+group_box &lt;- function(data, value, group = &quot;disease&quot;, log_axis = FALSE, title = variable_label(value, FALSE)) {
+  data &lt;- data[complete.cases(data[c(value, group)]), , drop = FALSE]
+  means &lt;- group_describe(data, value, group)
+  p &lt;- ggplot(data, aes(x = .data[[group]], y = .data[[value]], fill = .data[[group]])) +
+    geom_boxplot(width = .55, alpha = .67, outlier.alpha = .40) +
+    geom_point(data = means, aes(x = Group, y = mean), inherit.aes = FALSE,
+               shape = 23, size = 3.8, fill = &quot;#FAD17B&quot;, color = ink) +
+    group_scales(group) + guides(fill = &quot;none&quot;) + chart_theme() +
+    labs(title = title,
+         subtitle = if (log_axis) &quot;Log display of raw-scale quartiles; diamond = arithmetic mean&quot;
+                    else &quot;Diamond = arithmetic mean; line = median&quot;,
+         x = NULL, y = variable_label(value))
+  if (log_axis) p &lt;- p + coord_transform(y = &quot;log10&quot;)
+  p
+}
+hist_chart &lt;- function(data, value, bins = 26, title = variable_label(value, FALSE)) {
+  p &lt;- ggplot(data, aes(x = .data[[value]])) +
+    geom_histogram(bins = bins, fill = accent, color = &quot;white&quot;, linewidth = .3, na.rm = TRUE) +
+    chart_theme() + labs(title = title, x = variable_label(value), y = &quot;Records&quot;)
+  if (any(is.finite(data[[value]]))) p &lt;- p +
+    geom_vline(xintercept = mean(data[[value]], na.rm = TRUE), color = &quot;#A5432D&quot;, linetype = &quot;dashed&quot;)
+  p
+}
+scatter_chart &lt;- function(data, x, y, group = NULL, log_x = FALSE, log_y = FALSE, trend = FALSE,
+                          title = paste(variable_label(x, FALSE), &quot;and&quot;, variable_label(y, FALSE))) {
+  data &lt;- data[complete.cases(data[c(x, y, group)]), , drop = FALSE]
+  if (log_x) data &lt;- data[data[[x]] &gt; 0, , drop = FALSE]
+  if (log_y) data &lt;- data[data[[y]] &gt; 0, , drop = FALSE]
+  p &lt;- ggplot(data, aes(x = .data[[x]], y = .data[[y]]))
+  if (is.null(group)) p &lt;- p + geom_point(alpha = .38, color = accent, size = 1.65)
+  else p &lt;- p + geom_point(aes(color = .data[[group]]), alpha = .46, size = 1.65) + group_scales(group)
+  if (trend &amp;&amp; nrow(data) &gt; 2 &amp;&amp; length(unique(data[[x]])) &gt; 1) {
+    if (is.null(group)) p &lt;- p + geom_smooth(method = &quot;lm&quot;, formula = y ~ x, se = FALSE, color = ink)
+    else p &lt;- p + geom_smooth(aes(color = .data[[group]]), method = &quot;lm&quot;, formula = y ~ x, se = FALSE)
+  }
+  if (log_x) p &lt;- p + scale_x_log10()
+  if (log_y) p &lt;- p + scale_y_log10()
+  p + chart_theme() + labs(title = title, x = paste0(variable_label(x), if (log_x) &quot;, log axis&quot;),
+                            y = paste0(variable_label(y), if (log_y) &quot;, log axis&quot;))
+}
+rate_chart &lt;- function(rates, title, subtitle = &quot;Percent within each displayed group&quot;, group = NULL) {
+  rates$Group &lt;- factor(rates$Group, levels = unique(rates$Group))
+  p &lt;- ggplot(rates, aes(Group, Proportion))
+  if (is.null(group)) p &lt;- p + geom_col(width = .65, fill = accent)
+  else p &lt;- p + geom_col(aes(fill = Group), width = .65) + group_scales(group) + guides(fill = &quot;none&quot;)
+  p + geom_text(aes(label = paste0(pct(Proportion), &quot;\nn=&quot;, n)), vjust = -.26, size = 3.2, lineheight = .91) +
+    scale_y_continuous(limits = c(0, 1.12), breaks = seq(0, 1, .25), labels = pct) +
+    chart_theme() + labs(title = title, subtitle = subtitle, x = NULL, y = &quot;Share of records&quot;)
+}</code></pre></details>
+<p>explore takes the cleaned records and returns ten named findings. Each combines a summary table, a chart and a short interpretation. Proportions use the denominator within each group.</p><details><summary>View exploratory analysis functions</summary><pre><code># Each record pairs a computed table and chart with its method and interpretation.
+finding &lt;- function(id, title, method, table, plot, result, rationale, limitation = NULL) {
+  list(id = id, title = title, method = method, table = table, plot = plot,
+       result = result, rationale = rationale, limitation = limitation)
+}
+group_finding &lt;- function(data, id, value, title, group = &quot;disease&quot;, log_axis = FALSE, limitation = NULL) {
+  table &lt;- group_describe(data, value, group)
+  text &lt;- paste(paste0(table$Group, &quot; mean &quot;, fmt(table$mean), &quot;, median &quot;, fmt(table$median),
+                       &quot;, SD &quot;, fmt(table$sd), &quot; (n=&quot;, table$n, &quot;)&quot;), collapse = &quot;. &quot;)
+  finding(id, title, &quot;Compute arithmetic means, medians and standard deviations with available observations.&quot;,
+          table, group_box(data, value, group, log_axis, title), paste0(text, &quot;.&quot;),
+          &quot;The box shows the median and central half. A diamond identifies the arithmetic mean.&quot;,
+          limitation)
+}
+correlation_row &lt;- function(data, x, y, group = &quot;All records&quot;) {
+  keep &lt;- complete.cases(data[c(x, y)])
+  a &lt;- data[[x]][keep]
+  b &lt;- data[[y]][keep]
+  rho &lt;- if (length(a) &gt; 2 &amp;&amp; sd(a) &gt; 0 &amp;&amp; sd(b) &gt; 0) cor(a, b, method = &quot;spearman&quot;) else NA_real_
+  data.frame(Group = group, X = variable_label(x, FALSE), Y = variable_label(y, FALSE),
+             Paired_n = length(a), Spearman_rho = rho)
+}
+rho_text &lt;- function(x) paste0(&quot;Spearman rho = &quot;, fmt(x$Spearman_rho, 3), &quot; (n=&quot;, x$Paired_n, &quot;)&quot;)
+gender_text &lt;- function(x) {
+  paste(paste0(x$Group, &quot;: &quot;, x$Cases, &quot;/&quot;, x$n, &quot; (&quot;, pct(x$Proportion), &quot;)&quot;), collapse = &quot;. &quot;)
+}
+
+explore &lt;- function(data) {
+  e &lt;- list(
+    group_finding(data, &quot;1.1&quot;, &quot;total_bilirubin&quot;, &quot;Mean total bilirubin by disease status&quot;, log_axis = TRUE),
+    group_finding(data, &quot;1.2&quot;, &quot;age&quot;, &quot;Mean age by disease status&quot;),
+    group_finding(data, &quot;1.3&quot;, &quot;alt&quot;, &quot;Mean ALT by disease status&quot;, log_axis = TRUE),
+    group_finding(data, &quot;1.4&quot;, &quot;albumin&quot;, &quot;Mean albumin by disease status&quot;))
+  rate &lt;- disease_distribution(data)
+  e[[5]] &lt;- finding(&quot;1.5&quot;, &quot;Liver disease share in the sample&quot;, &quot;Divide each diagnosis count by the number of records with a diagnosis.&quot;,
+                    rate, rate_chart(rate, &quot;Recorded disease status&quot;, &quot;Denominator: all displayed records&quot;, &quot;disease&quot;),
+                    paste0(paste(paste0(rate$Group, &quot;: &quot;, rate$n, &quot;/&quot;, sum(rate$n), &quot; (&quot;, pct(rate$Proportion), &quot;)&quot;), collapse = &quot;. &quot;), &quot;.&quot;),
+                    &quot;Bars display class proportions on the same baseline.&quot;)
+  albumin &lt;- as.data.frame(t(describe(data$albumin)))
+  e[[6]] &lt;- finding(&quot;1.6&quot;, &quot;Distribution of albumin&quot;, &quot;Summarize location, spread, quartiles and IQR flags.&quot;,
+                    albumin, hist_chart(data, &quot;albumin&quot;, 24, &quot;Albumin among all records&quot;),
+                    sprintf(&quot;Mean %s, median %s, SD %s, central half %s to %s (n=%d).&quot;,
+                            fmt(albumin$mean), fmt(albumin$median), fmt(albumin$sd), fmt(albumin$q1), fmt(albumin$q3), albumin$n),
+                    &quot;A histogram shows the frequency and shape. The reference line marks the mean.&quot;)
+  e[[7]] &lt;- group_finding(data, &quot;1.7&quot;, &quot;ag_ratio&quot;, &quot;Albumin-to-globulin ratio by disease status&quot;)
+  gender &lt;- disease_rates(data, &quot;gender&quot;)
+  e[[8]] &lt;- finding(&quot;1.8&quot;, &quot;Gender and recorded liver disease&quot;, &quot;Divide by the number of records within each gender.&quot;,
+                    gender, rate_chart(gender, &quot;Liver disease within each gender&quot;, group = &quot;gender&quot;),
+                    paste0(gender_text(gender), &quot;.&quot;), &quot;Within-group bars account for unequal gender counts.&quot;)
+  enzymes &lt;- correlation_row(data, &quot;alt&quot;, &quot;ast&quot;)
+  e[[9]] &lt;- finding(&quot;1.9&quot;, &quot;Association between ALT and AST&quot;, &quot;Spearman rank correlation is less sensitive to extreme magnitudes than Pearson correlation.&quot;,
+                    enzymes, scatter_chart(data, &quot;alt&quot;, &quot;ast&quot;, log_x = TRUE, log_y = TRUE),
+                    paste0(&quot;The association is positive. &quot;, rho_text(enzymes), &quot;.&quot;),
+                    &quot;A log-scaled scatter plot makes the crowded low-value region visible while retaining extreme measurements.&quot;)
+  trends &lt;- do.call(rbind, lapply(split(data, data$disease, drop = TRUE), function(d)
+    correlation_row(d, &quot;age&quot;, &quot;albumin&quot;, as.character(d$disease[1]))))
+  e[[10]] &lt;- finding(&quot;1.10&quot;, &quot;Age and albumin by disease status&quot;, &quot;Show straight-line descriptive trends and report rank correlation by disease status.&quot;,
+                     trends, scatter_chart(data, &quot;age&quot;, &quot;albumin&quot;, &quot;disease&quot;, trend = TRUE,
+                                           title = &quot;Age and albumin by disease status&quot;),
+                     paste0(paste(paste0(trends$Group, &quot;: &quot;, rho_text(trends)), collapse = &quot;. &quot;), &quot;.&quot;),
+                     &quot;Separate colors and fitted lines reveal the direction and degree of overlap.&quot;)
+  setNames(e, vapply(e, function(x) x$id, &quot;&quot;))
+}</code></pre></details>
+<p>research takes the same records and returns ten paired or stratified comparisons. Spearman correlations use complete pairs. The bilirubin bands include their upper endpoint, so ties stay together.</p><details><summary>View statistical analysis functions</summary><pre><code>paired_finding &lt;- function(data, id, title, x, y, limitation, log_x = FALSE, log_y = FALSE, trend = TRUE) {
+  result &lt;- correlation_row(data, x, y)
+  finding(id, title, &quot;Use Spearman rank correlation on complete pairs.&quot;,
+          result, scatter_chart(data, x, y, log_x = log_x, log_y = log_y, trend = trend),
+          paste0(rho_text(result), &quot;.&quot;), &quot;The scatter shows the spread of pairs and the direction of the relationship.&quot;, limitation)
+}
+
+research &lt;- function(data) {
+  q &lt;- vector(&quot;list&quot;, 10)
+  b &lt;- data
+  boundaries &lt;- unique(as.numeric(quantile(b$total_bilirubin, c(.25, .5, .75), na.rm = TRUE)))
+  intervals &lt;- cut(b$total_bilirubin, c(-Inf, boundaries, Inf), include.lowest = TRUE)
+  b$bilirubin_band &lt;- factor(intervals, labels = c(
+    paste0(&quot;&lt;= &quot;, boundaries[1]), paste0(head(boundaries, -1), &quot; to &quot;, tail(boundaries, -1)),
+    paste0(&quot;&gt; &quot;, tail(boundaries, 1))))
+  tab &lt;- disease_rates(b, &quot;bilirubin_band&quot;)
+  q[[1]] &lt;- finding(&quot;2.1.1&quot;, &quot;Is higher total bilirubin associated with liver disease?&quot;,
+                    &quot;Split measured values at sample quartiles; boundary ties stay in the lower band. Compare within-band disease proportions.&quot;,
+                    tab, rate_chart(tab, &quot;Liver disease share by total bilirubin&quot;, &quot;Sample quartile bands (mg/dL)&quot;),
+                    sprintf(&quot;Disease share was %s (n=%d) in the lowest band and %s (n=%d) in the highest band.&quot;,
+                            pct(tab$Proportion[1]), tab$n[1], pct(tail(tab$Proportion, 1)), tail(tab$n, 1)),
+                    &quot;A shared percentage scale shows how the recorded label changes across ordered bands.&quot;,
+                    &quot;Bands describe these data. Bilirubin may also have informed the recorded disease label.&quot;)
+  full &lt;- correlation_row(data, &quot;direct_bilirubin&quot;, &quot;alp&quot;, &quot;All available pairs&quot;)
+  consistent &lt;- dplyr::filter(data, direct_bilirubin &lt;= total_bilirubin)
+  check &lt;- correlation_row(consistent, &quot;direct_bilirubin&quot;, &quot;alp&quot;, &quot;Exclude direct above total&quot;)
+  q[[2]] &lt;- finding(&quot;2.1.2&quot;, &quot;Do direct bilirubin and alkaline phosphatase rise together?&quot;,
+                    &quot;Use Spearman correlation. Repeat after excluding records with reported direct bilirubin above total.&quot;,
+                    rbind(full, check), scatter_chart(data, &quot;direct_bilirubin&quot;, &quot;alp&quot;, log_x = TRUE, log_y = TRUE),
+                    paste0(&quot;All pairs: &quot;, rho_text(full), &quot;. Consistency check: &quot;, rho_text(check), &quot;.&quot;),
+                    &quot;Log axes reveal the dense region and the high-end variation.&quot;,
+                    &quot;A positive rank relationship does not imply that every high direct bilirubin value co-occurs with high ALP.&quot;)
+  gender &lt;- disease_rates(data, &quot;gender&quot;)
+  male &lt;- gender$Proportion[gender$Group == &quot;Male&quot;]
+  female &lt;- gender$Proportion[gender$Group == &quot;Female&quot;]
+  q[[3]] &lt;- finding(&quot;2.1.3&quot;, &quot;Is recorded liver disease more frequent among male patients?&quot;,
+                    &quot;Compare within-gender proportions, absolute percentage-point difference and crude prevalence ratio.&quot;,
+                    transform(gender, Male_minus_female_pp = c(NA, 100 * (male - female)),
+                              Male_to_female_ratio = c(NA, male / female)),
+                    rate_chart(gender, &quot;Recorded disease by gender&quot;, group = &quot;gender&quot;),
+                    sprintf(&quot;Male %s versus female %s, a difference of %s percentage points (ratio %s).&quot;,
+                            pct(male), pct(female), fmt(100 * (male - female), 1), fmt(male / female)),
+                    &quot;The percentage denominator is each gender&#x27;s sample size.&quot;,
+                    &quot;The figures are crude sample prevalence. Age, clinical factors and selection could influence the difference.&quot;)
+  age &lt;- rbind(correlation_row(data, &quot;age&quot;, &quot;albumin&quot;), correlation_row(data, &quot;age&quot;, &quot;total_protein&quot;))
+  long &lt;- tidyr::pivot_longer(data[c(&quot;age&quot;, &quot;albumin&quot;, &quot;total_protein&quot;)], -age,
+                              names_to = &quot;Measure&quot;, values_to = &quot;Value&quot;)
+  long$Measure &lt;- variable_label(long$Measure, FALSE)
+  plot &lt;- ggplot(long, aes(age, Value)) + geom_point(color = accent, alpha = .28, size = 1.2) +
+    geom_smooth(method = &quot;lm&quot;, formula = y ~ x, se = FALSE, color = ink) +
+    facet_wrap(~ Measure, scales = &quot;free_y&quot;) + chart_theme() +
+    labs(title = &quot;Age, albumin and total protein&quot;, x = &quot;Age (years)&quot;, y = &quot;Concentration (g/dL)&quot;)
+  q[[4]] &lt;- finding(&quot;2.1.4&quot;, &quot;Do albumin and total protein tend to be lower at older ages?&quot;,
+                    &quot;Estimate separate Spearman correlations using complete age-marker pairs.&quot;, age, plot,
+                    paste0(&quot;Albumin: &quot;, rho_text(age[1, ]), &quot;. Total protein: &quot;, rho_text(age[2, ]), &quot;.&quot;),
+                    &quot;Small multiples show the directions and dispersion on separate concentration scales.&quot;,
+                    &quot;Age is top-coded at 90. Cross-sectional associations cannot describe within-person changes over time.&quot;)
+  p &lt;- data[complete.cases(data[c(&quot;total_bilirubin&quot;, &quot;alt&quot;, &quot;albumin&quot;, &quot;age&quot;, &quot;ast&quot;, &quot;disease&quot;)]), ]
+  cutoffs &lt;- vapply(p[c(&quot;total_bilirubin&quot;, &quot;alt&quot;, &quot;albumin&quot;)], median, numeric(1))
+  high_b &lt;- p$total_bilirubin &gt; cutoffs[1]
+  high_a &lt;- p$alt &gt; cutoffs[2]
+  lower_alb &lt;- p$albumin &lt;= cutoffs[3]
+  # Four disjoint groups make denominators and overlap explicit.
+  p$profile &lt;- factor(ifelse(high_b &amp; high_a &amp; lower_alb, &quot;High TB + ALT\nLower albumin&quot;,
+                      ifelse(high_b &amp; high_a, &quot;High TB + ALT\nHigher albumin&quot;,
+                      ifelse(high_b | high_a, &quot;One high\nmarker&quot;, &quot;Neither\nhigh&quot;))),
+                      levels = c(&quot;Neither\nhigh&quot;, &quot;One high\nmarker&quot;, &quot;High TB + ALT\nHigher albumin&quot;,
+                                 &quot;High TB + ALT\nLower albumin&quot;))
+  profiles &lt;- disease_rates(p, &quot;profile&quot;)
+  profiles$Median_age &lt;- as.numeric(tapply(p$age, p$profile, median))
+  profiles$Median_AST &lt;- as.numeric(tapply(p$ast, p$profile, median))
+  q[[5]] &lt;- finding(&quot;2.1.5&quot;, &quot;Which multivariable laboratory profiles are common?&quot;,
+                    sprintf(&quot;Define disjoint groups using sample medians: TB &gt; %s, ALT &gt; %s and albumin &lt;= %s. Summarize age and AST within profiles.&quot;,
+                            fmt(cutoffs[1]), fmt(cutoffs[2]), fmt(cutoffs[3])),
+                    profiles, rate_chart(profiles, &quot;Observed disease in four lab profiles&quot;, &quot;TB = total bilirubin; counts below each percentage&quot;),
+                    sprintf(&quot;The joint high-TB/high-ALT and lower-albumin group held %d records with %s recorded disease. The neither-high group held %d with %s.&quot;,
+                            tail(profiles$n, 1), pct(tail(profiles$Proportion, 1)), profiles$n[1], pct(profiles$Proportion[1])),
+                    &quot;A four-group comparison shows overlap of the marker patterns and displays each group size.&quot;,
+                    &quot;Median thresholds describe this dataset. Clinical cutoffs and prospective validation are outside this study.&quot;)
+  q[[6]] &lt;- paired_finding(data, &quot;2.2.1&quot;, &quot;Does ALT tend to vary with age?&quot;, &quot;age&quot;, &quot;alt&quot;,
+                           &quot;Age is top-coded and the comparison is unadjusted.&quot;, log_y = TRUE)
+  q[[7]] &lt;- paired_finding(data, &quot;2.2.2&quot;, &quot;How is albumin related to total protein?&quot;, &quot;albumin&quot;, &quot;total_protein&quot;,
+                           &quot;Albumin contributes to total protein, giving this association a part-whole component.&quot;)
+  q[[8]] &lt;- group_finding(data, &quot;2.2.3&quot;, &quot;ast&quot;, &quot;Do AST levels differ by recorded gender?&quot;, &quot;gender&quot;, TRUE,
+                          &quot;The means are tail-sensitive. Case mix, age and other clinical factors may differ by gender.&quot;)
+  q[[9]] &lt;- group_finding(data, &quot;2.2.4&quot;, &quot;alp&quot;, &quot;Does alkaline phosphatase differ by disease status?&quot;, &quot;disease&quot;, TRUE,
+                          &quot;Extreme measurements influence arithmetic means and group distributions overlap.&quot;)
+  ages &lt;- data
+  ages$Age_band &lt;- cut(ages$age, c(-Inf, 35, 55, Inf), right = FALSE, labels = c(&quot;Under 35&quot;, &quot;35-54&quot;, &quot;55 and older&quot;))
+  by_age &lt;- do.call(rbind, lapply(split(ages, ages$Age_band), function(z) {
+    out &lt;- disease_rates(z, &quot;gender&quot;)
+    out$Age_band &lt;- z$Age_band[1]
+    out
+  }))
+  dodge &lt;- position_dodge(width = .75)
+  plot &lt;- ggplot(by_age, aes(Age_band, Proportion, fill = Group)) +
+    geom_col(position = dodge, width = .67) +
+    geom_text(aes(label = paste0(pct(Proportion, 0), &quot;\nn=&quot;, n)), position = dodge,
+              vjust = -.25, size = 3.1, lineheight = .9) + group_scales(&quot;gender&quot;) +
+    scale_y_continuous(limits = c(0, 1.1), breaks = seq(0, 1, .25), labels = pct) +
+    chart_theme() + labs(title = &quot;Recorded liver disease across age and gender&quot;, x = &quot;Age band&quot;, y = &quot;Within-group share&quot;)
+  idx &lt;- which.max(by_age$Proportion)
+  q[[10]] &lt;- finding(&quot;2.2.5&quot;, &quot;How does the disease share vary across age and gender groups?&quot;,
+                     &quot;Cross-tabulate three round age bands with recorded gender and calculate within-cell proportions.&quot;,
+                     by_age, plot,
+                     sprintf(&quot;The highest share was %s among %s records aged %s (n=%d).&quot;,
+                             pct(by_age$Proportion[idx]), tolower(by_age$Group[idx]),
+                             by_age$Age_band[idx], by_age$n[idx]),
+                     &quot;Paired bars show where crude gender differences vary by age band.&quot;,
+                     &quot;Small cells and multiple comparisons may give unstable contrasts. This is a descriptive stratification.&quot;)
+  setNames(q, vapply(q, function(x) x$id, &quot;&quot;))
+}</code></pre></details>
+<p>official_tests takes the cleaned rows and returns two Welch comparisons, group summaries and sensitivity checks. The box plots show overlap. The reference curves locate the observed statistic relative to both rejection regions.</p><details><summary>View hypothesis testing functions</summary><pre><code># Compare the first group with the second using the Welch approximation.
+welch_test &lt;- function(data, value, group = &quot;disease&quot;, alpha = .05, alternative = &quot;two.sided&quot;) {
+  stopifnot(value %in% measurements, group %in% c(&quot;gender&quot;, &quot;disease&quot;),
+            is.finite(alpha), alpha &gt; 0, alpha &lt; 1,
+            alternative %in% c(&quot;two.sided&quot;, &quot;greater&quot;, &quot;less&quot;))
+  split_data &lt;- split(data[[value]], data[[group]], drop = TRUE)
+  vectors &lt;- lapply(split_data, function(x) x[is.finite(x)])
+  if (length(vectors) != 2 || any(lengths(vectors) &lt; 2)) stop(&quot;Two groups with at least two valid values each are required.&quot;)
+  test &lt;- t.test(vectors[[1]], vectors[[2]], alternative = alternative, var.equal = FALSE,
+                 conf.level = 1 - alpha)
+  summary &lt;- group_describe(data, value, group)
+  crit &lt;- switch(alternative, two.sided = qt(c(alpha / 2, 1 - alpha / 2), test$parameter),
+                 less = c(qt(alpha, test$parameter), Inf), greater = c(-Inf, qt(1 - alpha, test$parameter)))
+  contrast &lt;- paste(summary$Group, collapse = &quot; minus &quot;)
+  null_sign &lt;- switch(alternative, two.sided = &quot;=&quot;, greater = &quot;&lt;=&quot;, less = &quot;&gt;=&quot;)
+  alt_sign &lt;- switch(alternative, two.sided = &quot;!=&quot;, greater = &quot;&gt;&quot;, less = &quot;&lt;&quot;)
+  tab &lt;- data.frame(Measure = variable_label(value, FALSE), Contrast = contrast,
+                    Group_A = summary$Group[1], Group_B = summary$Group[2],
+                    n_A = summary$n[1], n_B = summary$n[2], Mean_A = summary$mean[1], Mean_B = summary$mean[2],
+                    SD_A = summary$sd[1], SD_B = summary$sd[2], Difference = diff(rev(summary$mean)),
+                    t = unname(test$statistic), df = unname(test$parameter), P_value = test$p.value,
+                    CI_lower = test$conf.int[1], CI_upper = test$conf.int[2], Alpha = alpha,
+                    Critical_left = unname(crit[1]), Critical_right = unname(crit[2]),
+                    Decision = if (test$p.value &lt; alpha) &quot;Reject H0&quot; else &quot;Fail to reject H0&quot;)
+  result &lt;- sprintf(&quot;%s. %s = %s, %s CI [%s, %s]. Welch t(%s) = %s, p = %s.&quot;,
+                    tab$Decision, tab$Contrast, fmt(tab$Difference, 3), pct(1 - alpha, 0),
+                    fmt(tab$CI_lower, 3), fmt(tab$CI_upper, 3), fmt(tab$df, 1), fmt(tab$t, 3), p_display(tab$P_value))
+  list(table = tab, groups = summary, alternative = alternative, critical = crit,
+       H0 = paste(&quot;H0: mean difference&quot;, null_sign, &quot;0&quot;),
+       H1 = paste(&quot;H1: mean difference&quot;, alt_sign, &quot;0&quot;),
+       result = result)
+}
+
+null_plot &lt;- function(test, stage = 3L) {
+  tab &lt;- test$table
+  pos &lt;- seq(min(-4, tab$t - .7, test$critical[is.finite(test$critical)] - .4),
+             max(4, tab$t + .7, test$critical[is.finite(test$critical)] + .4), length.out = 1500)
+  curve &lt;- data.frame(t = pos, Density = dt(pos, tab$df))
+  threshold &lt;- test$critical
+  left &lt;- curve[curve$t &lt;= threshold[1], ]
+  right &lt;- curve[curve$t &gt;= threshold[2], ]
+  p_left &lt;- switch(test$alternative, &quot;two.sided&quot; = -abs(tab$t), &quot;less&quot; = tab$t, &quot;greater&quot; = -Inf)
+  p_right &lt;- switch(test$alternative, &quot;two.sided&quot; = abs(tab$t), &quot;less&quot; = Inf, &quot;greater&quot; = tab$t)
+  p &lt;- ggplot(curve, aes(t, Density))
+  if (stage &gt;= 2) {
+    p &lt;- p + geom_area(data = left, fill = &quot;#DB8570&quot;, alpha = .6) +
+      geom_area(data = right, fill = &quot;#DB8570&quot;, alpha = .6) +
+      geom_vline(xintercept = threshold[is.finite(threshold)], color = &quot;#9B3E2C&quot;, linetype = 2)
+  }
+  if (stage &gt;= 3) {
+    p &lt;- p + geom_area(data = subset(curve, t &lt;= p_left), fill = &quot;#397FBC&quot;, alpha = .65) +
+      geom_area(data = subset(curve, t &gt;= p_right), fill = &quot;#397FBC&quot;, alpha = .65) +
+      geom_vline(xintercept = tab$t, color = &quot;#195286&quot;, linewidth = .9)
+  }
+  p + geom_line(color = ink, linewidth = .8) + chart_theme() +
+    labs(title = paste(tab$Measure, &quot;- Welch reference distribution&quot;),
+         subtitle = switch(as.character(stage), &quot;1&quot; = &quot;1. Reference t curve under H0&quot;,
+                           &quot;2&quot; = &quot;2. Dashed boundaries and coral rejection regions&quot;,
+                           paste0(&quot;Coral: rejection regions  |  Blue: p-value tails and observed t = &quot;, fmt(tab$t))),
+         x = paste0(&quot;t statistic (df = &quot;, fmt(tab$df, 1), &quot;)&quot;), y = &quot;Density&quot;)
+}
+
+official_tests &lt;- function(data) {
+  results &lt;- list()
+  for (v in c(&quot;total_bilirubin&quot;, &quot;albumin&quot;)) {
+    result &lt;- welch_test(data, v)
+    clean_pairs &lt;- data[!duplicated(data), , drop = FALSE]
+    dedup &lt;- welch_test(clean_pairs, v)
+    groups &lt;- split(data[[v]], data$disease)
+    rank &lt;- wilcox.test(groups[[1]], groups[[2]], exact = FALSE)
+    result$sensitivity &lt;- data.frame(
+      Analysis = c(&quot;Welch full sample&quot;, &quot;Welch excluding exact repeats&quot;, &quot;Wilcoxon rank-sum&quot;),
+      Effect = c(result$table$Difference, dedup$table$Difference, NA_real_),
+      P_value = c(result$table$P_value, dedup$table$P_value, rank$p.value))
+    result$plot &lt;- null_plot(result)
+    result$distribution &lt;- group_box(data, v, log_axis = v == &quot;total_bilirubin&quot;)
+    result$interpretation &lt;- if (result$table$P_value &lt; result$table$Alpha)
+      paste(&quot;The observed data support a difference in mean&quot;, tolower(result$table$Measure),
+            &quot;under the independent-group assumptions.&quot;) else
+      paste(&quot;The observed data provide insufficient evidence of a mean difference in&quot;, tolower(result$table$Measure), &quot;.&quot;)
+    results[[v]] &lt;- result
+  }
+  setNames(results, c(&quot;3.1&quot;, &quot;3.2&quot;))
+}</code></pre></details>
+<p>official_simulations takes the recorded ages and the fixed design. Each column of the draw matrix is an independent sample. The interval plots show which intervals cross the reference mean. The comparison charts separate precision, sampling variability and coverage.</p><details><summary>View simulation functions</summary><pre><code>official_design &lt;- data.frame(
+  ID = c(&quot;4.1&quot;, &quot;4.2&quot;, &quot;4.3&quot;), Size = c(15L, 100L, 10L),
+  Repetitions = c(25L, 25L, 20L), Seed = c(30701L, 30702L, 30703L)
+)
+
+# Sample independently with replacement; each column is one complete precomputed draw.
+simulate_intervals &lt;- function(population, size, repetitions, confidence = .95, seed = 30701L) {
+  pool &lt;- population[is.finite(population)]
+  stopifnot(length(pool) &gt;= 2, size &gt;= 2, size == as.integer(size), repetitions &gt;= 1,
+            repetitions == as.integer(repetitions), confidence &gt; 0, confidence &lt; 1,
+            is.finite(seed), seed &gt;= 0, seed &lt;= .Machine$integer.max, seed == as.integer(seed))
+  draws &lt;- withr::with_seed(seed,
+    matrix(pool[sample.int(length(pool), size * repetitions, replace = TRUE)], nrow = size))
+  estimate &lt;- colMeans(draws)
+  s &lt;- apply(draws, 2, sd)
+  error &lt;- s / sqrt(size)
+  critical &lt;- qt((1 + confidence) / 2, df = size - 1)
+  lower &lt;- estimate - critical * error
+  upper &lt;- estimate + critical * error
+  target &lt;- mean(pool)
+  table &lt;- data.frame(Sample = seq_len(repetitions), Size = size, Mean = estimate,
+                      SD = s, SE = error, Critical_t = critical, Lower = lower, Upper = upper,
+                      Width = upper - lower, Contains = lower &lt;= target &amp; target &lt;= upper)
+  list(pool = pool, draws = draws, table = table, target = target, confidence = confidence, seed = seed)
+}
+official_simulations &lt;- function(data) {
+  setNames(lapply(seq_len(nrow(official_design)), function(i) {
+    x &lt;- official_design[i, ]
+    simulate_intervals(data$age, x$Size, x$Repetitions, .95, x$Seed)
+  }), official_design$ID)
+}
+summarize_simulations &lt;- function(sims) {
+  do.call(rbind, lapply(names(sims), function(id) {
+    x &lt;- sims[[id]]
+    t &lt;- x$table
+    data.frame(Experiment = id, Size = t$Size[1], Repetitions = nrow(t), Covered = sum(t$Contains),
+               Coverage = mean(t$Contains), Confidence = x$confidence, Mean_width = mean(t$Width),
+               Mean_of_means = mean(t$Mean), SD_of_means = sd(t$Mean),
+               Population_mean = x$target, Seed = x$seed)
+  }))
+}
+ci_plot &lt;- function(sim, index = nrow(sim$table), variable = &quot;age&quot;) {
+  t &lt;- head(sim$table, index)
+  t$Coverage &lt;- ifelse(t$Contains, &quot;Contains mean&quot;, &quot;Misses mean&quot;)
+  ggplot(t, aes(Mean, Sample, color = Coverage)) +
+    geom_vline(xintercept = sim$target, color = ink, linetype = 2, linewidth = .64) +
+    geom_segment(aes(x = Lower, xend = Upper, yend = Sample), linewidth = .9) +
+    geom_point(size = 2) + scale_color_manual(values = covered_colors) +
+    coord_cartesian(xlim = range(c(sim$table$Lower, sim$table$Upper, sim$target)),
+                    ylim = c(.5, nrow(sim$table) + .5)) + chart_theme() +
+    labs(title = paste0(pct(sim$confidence, 0), &quot; confidence intervals for the mean&quot;),
+         subtitle = paste0(&quot;n = &quot;, t$Size[1], &quot; per draw; reference mean = &quot;, fmt(sim$target, 3)),
+         x = variable_label(variable), y = &quot;Sample number&quot;)
+}
+simulation_comparisons &lt;- function(sims, variable = &quot;age&quot;) {
+  summary &lt;- summarize_simulations(sims)
+  summary$Sample_size &lt;- factor(summary$Size, levels = sort(unique(summary$Size)))
+  summary$Coverage_label &lt;- paste0(summary$Covered, &quot;/&quot;, summary$Repetitions)
+  coverage &lt;- ggplot(summary, aes(Sample_size, Coverage)) + geom_col(fill = accent, width = .63) +
+    geom_hline(yintercept = summary$Confidence[1], color = &quot;#9B3E2C&quot;, linetype = 2) +
+    geom_text(aes(label = Coverage_label), nudge_y = -.04, color = &quot;white&quot;, size = 4) +
+    scale_y_continuous(limits = c(0, 1.04), breaks = seq(0, 1, .25), labels = pct) + chart_theme() +
+    labs(title = &quot;Observed interval coverage&quot;, subtitle = &quot;Dashed line shows the nominal confidence level&quot;,
+         x = &quot;Sample size&quot;, y = &quot;Fraction containing the mean&quot;)
+  width &lt;- ggplot(summary, aes(Sample_size, Mean_width)) + geom_col(fill = accent, width = .63) +
+    geom_text(aes(label = fmt(Mean_width)), vjust = -.4, color = ink, size = 4) +
+    scale_y_continuous(expand = expansion(mult = c(0, .17))) + chart_theme() +
+    labs(title = &quot;Average interval width by sample size&quot;, x = &quot;Sample size&quot;, y = variable_label(variable))
+  means &lt;- do.call(rbind, lapply(sims, function(s) s$table))
+  means$Sample_size &lt;- factor(means$Size, levels = sort(unique(means$Size)))
+  means_plot &lt;- ggplot(means, aes(Sample_size, Mean)) +
+    geom_hline(yintercept = sims[[1]]$target, linetype = 2, color = &quot;#9B3E2C&quot;) +
+    geom_boxplot(outlier.shape = NA, width = .47, fill = &quot;#C7E8E7&quot;) +
+    geom_point(position = position_jitter(width = .12, height = 0, seed = 307), alpha = .65, color = accent) +
+    chart_theme() + labs(title = &quot;Distribution of sample means&quot;, x = &quot;Sample size&quot;, y = variable_label(variable))
+  list(coverage = coverage, interval_width = width, sample_means = means_plot)
+}</code></pre></details>
 </div>
 <div id="data-loading" class="section level2">
 <h2>Data loading</h2>
-<pre class="r"><code># load_project(root) reads the supplied CSV and returns raw data, cleaned data and diagnostics.
-prepared &lt;- load_project(root)
+<pre class="r"><code># Parse the frozen course data so the notebook also works outside the repository.
+prepared &lt;- prepare_data(course_csv)
 data &lt;- prepared$data
 str(prepared$raw)</code></pre>
 <pre><code>## spc_tbl_ [583 × 11] (S3: spec_tbl_df/tbl_df/tbl/data.frame)
@@ -2124,6 +3235,7 @@ exploratory &lt;- explore(data)
 findings &lt;- research(data)</code></pre>
 <div id="total-bilirubin" class="section level3">
 <h3>1.1 Total bilirubin</h3>
+<p class="reading"><strong>Interpretation.</strong> The disease group averaged 4.16 versus 1.14. The medians were much closer at 1.40 and 0.80. A long upper tail drives part of the mean gap.</p>
 <pre class="r"><code>result &lt;- exploratory[[&quot;1.1&quot;]]
 show_finding(result)</code></pre>
 <p><strong>Objective.</strong> Mean total bilirubin by disease
@@ -2197,6 +3309,7 @@ half. A diamond identifies the arithmetic mean.</p>
 </div>
 <div id="age" class="section level3">
 <h3>1.2 Age</h3>
+<p class="reading"><strong>Interpretation.</strong> The disease group averaged 4.91 years older. Both groups span a wide range of ages, so the difference alone tells us little about an individual.</p>
 <pre class="r"><code>result &lt;- exploratory[[&quot;1.2&quot;]]
 show_finding(result)</code></pre>
 <p><strong>Objective.</strong> Mean age by disease status</p>
@@ -2269,6 +3382,7 @@ half. A diamond identifies the arithmetic mean.</p>
 </div>
 <div id="alt" class="section level3">
 <h3>1.3 ALT</h3>
+<p class="reading"><strong>Interpretation.</strong> Mean ALT was almost three times as high in the disease group. The smaller median gap of 41 versus 27 shows how strongly the upper tail affects the mean.</p>
 <pre class="r"><code>result &lt;- exploratory[[&quot;1.3&quot;]]
 show_finding(result)</code></pre>
 <p><strong>Objective.</strong> Mean ALT by disease status</p>
@@ -2341,6 +3455,7 @@ half. A diamond identifies the arithmetic mean.</p>
 </div>
 <div id="albumin" class="section level3">
 <h3>1.4 Albumin</h3>
+<p class="reading"><strong>Interpretation.</strong> Mean albumin was 0.28 lower in the disease group. The middle halves of both distributions overlap.</p>
 <pre class="r"><code>result &lt;- exploratory[[&quot;1.4&quot;]]
 show_finding(result)</code></pre>
 <p><strong>Objective.</strong> Mean albumin by disease status</p>
@@ -2413,6 +3528,7 @@ half. A diamond identifies the arithmetic mean.</p>
 </div>
 <div id="disease-share" class="section level3">
 <h3>1.5 Disease share</h3>
+<p class="reading"><strong>Interpretation.</strong> About seven in ten records carried the disease label. The sampling process limits this percentage to the study records.</p>
 <pre class="r"><code>result &lt;- exploratory[[&quot;1.5&quot;]]
 show_finding(result)</code></pre>
 <p><strong>Objective.</strong> Liver disease share in the sample</p>
@@ -2450,6 +3566,7 @@ Disease: 167/583 (28.6%).</p>
 </div>
 <div id="albumin-distribution" class="section level3">
 <h3>1.6 Albumin distribution</h3>
+<p class="reading"><strong>Interpretation.</strong> The central half of albumin values lies between 2.6 and 3.8. The mean and median differ by only 0.04, consistent with the near-zero skewness.</p>
 <pre class="r"><code>result &lt;- exploratory[[&quot;1.6&quot;]]
 show_finding(result)</code></pre>
 <p><strong>Objective.</strong> Distribution of albumin</p>
@@ -2493,6 +3610,7 @@ half 2.60 to 3.80 (n=583).</p>
 </div>
 <div id="albumin-to-globulin-ratio" class="section level3">
 <h3>1.7 Albumin-to-globulin ratio</h3>
+<p class="reading"><strong>Interpretation.</strong> The disease group had a lower median ratio (0.90 versus 1.00). Two missing ratios in each group leave 579 observations.</p>
 <pre class="r"><code>result &lt;- exploratory[[&quot;1.7&quot;]]
 show_finding(result)</code></pre>
 <p><strong>Objective.</strong> Albumin-to-globulin ratio by disease
@@ -2566,6 +3684,7 @@ half. A diamond identifies the arithmetic mean.</p>
 </div>
 <div id="gender-and-disease" class="section level3">
 <h3>1.8 Gender and disease</h3>
+<p class="reading"><strong>Interpretation.</strong> The recorded disease share was 8.68 percentage points higher among men. Within-group percentages account for the unequal group sizes.</p>
 <pre class="r"><code>result &lt;- exploratory[[&quot;1.8&quot;]]
 show_finding(result)</code></pre>
 <p><strong>Objective.</strong> Gender and recorded liver disease</p>
@@ -2606,6 +3725,7 @@ unequal gender counts.</p>
 </div>
 <div id="alt-and-ast" class="section level3">
 <h3>1.9 ALT and AST</h3>
+<p class="reading"><strong>Interpretation.</strong> ALT and AST tend to rise together. Rank correlation captures this pattern while limiting the influence of the largest measurements.</p>
 <pre class="r"><code>result &lt;- exploratory[[&quot;1.9&quot;]]
 show_finding(result)</code></pre>
 <p><strong>Objective.</strong> Association between ALT and AST</p>
@@ -2640,6 +3760,7 @@ measurements.</p>
 </div>
 <div id="age-and-albumin" class="section level3">
 <h3>1.10 Age and albumin</h3>
+<p class="reading"><strong>Interpretation.</strong> Albumin tended to be lower at older ages in both groups. The association was modest in each group, and the data do not track patients over time.</p>
 <pre class="r"><code>result &lt;- exploratory[[&quot;1.10&quot;]]
 show_finding(result)</code></pre>
 <p><strong>Objective.</strong> Age and albumin by disease status</p>
@@ -2694,6 +3815,7 @@ reveal the direction and degree of overlap.</p>
 <h2>Required research questions</h2>
 <div id="total-bilirubin-and-liver-disease" class="section level3">
 <h3>2.1.1 Total bilirubin and liver disease</h3>
+<p class="reading"><strong>Interpretation.</strong> Recorded disease rose from 129 of 220 in the lowest band to 136 of 144 in the highest. The bands describe this sample and have no established diagnostic meaning.</p>
 <pre class="r"><code>result &lt;- findings[[&quot;2.1.1&quot;]]
 show_finding(result)</code></pre>
 <p><strong>Objective.</strong> Is higher total bilirubin associated with
@@ -2752,6 +3874,7 @@ also have informed the recorded disease label.</p>
 </div>
 <div id="direct-bilirubin-and-alkaline-phosphatase" class="section level3">
 <h3>2.1.2 Direct bilirubin and alkaline phosphatase</h3>
+<p class="reading"><strong>Interpretation.</strong> Direct bilirubin and ALP showed a moderate positive association. Excluding the three inconsistent records changed the correlation by less than 0.001.</p>
 <pre class="r"><code>result &lt;- findings[[&quot;2.1.2&quot;]]
 show_finding(result)</code></pre>
 <p><strong>Objective.</strong> Do direct bilirubin and alkaline
@@ -2803,6 +3926,7 @@ ALP.</p>
 </div>
 <div id="gender-and-liver-disease" class="section level3">
 <h3>2.1.3 Gender and liver disease</h3>
+<p class="reading"><strong>Interpretation.</strong> The male-to-female ratio of recorded disease proportions was 1.13. Differences in age or selection could contribute to the gap.</p>
 <pre class="r"><code>result &lt;- findings[[&quot;2.1.3&quot;]]
 show_finding(result)</code></pre>
 <p><strong>Objective.</strong> Is recorded liver disease more frequent
@@ -2861,6 +3985,7 @@ Age, clinical factors and selection could influence the difference.</p>
 </div>
 <div id="age-and-protein-concentrations" class="section level3">
 <h3>2.1.4 Age and protein concentrations</h3>
+<p class="reading"><strong>Interpretation.</strong> Both correlations were negative. The association with age was stronger for albumin than for total protein.</p>
 <pre class="r"><code>result &lt;- findings[[&quot;2.1.4&quot;]]
 show_finding(result)</code></pre>
 <p><strong>Objective.</strong> Do albumin and total protein tend to be
@@ -2904,6 +4029,7 @@ associations cannot describe within-person changes over time.</p>
 </div>
 <div id="multivariable-profiles" class="section level3">
 <h3>2.1.5 Multivariable profiles</h3>
+<p class="reading"><strong>Interpretation.</strong> Of the 121 records with both markers above their medians and albumin at or below its median, 110 had the disease label. This profile captured only 110 of 416 disease records.</p>
 <pre class="r"><code>result &lt;- findings[[&quot;2.1.5&quot;]]
 show_finding(result)</code></pre>
 <p><strong>Objective.</strong> Which multivariable laboratory profiles
@@ -3021,6 +4147,7 @@ Clinical cutoffs and prospective validation are outside this study.</p>
 <h2>Additional research questions</h2>
 <div id="age-and-alt" class="section level3">
 <h3>2.2.1 Age and ALT</h3>
+<p class="reading"><strong>Interpretation.</strong> Age alone showed little consistent association with ALT despite the large ALT difference between disease groups.</p>
 <pre class="r"><code>result &lt;- findings[[&quot;2.2.1&quot;]]
 show_finding(result)</code></pre>
 <p><strong>Objective.</strong> Does ALT tend to vary with age?</p>
@@ -3055,6 +4182,7 @@ unadjusted.</p>
 </div>
 <div id="albumin-and-total-protein" class="section level3">
 <h3>2.2.2 Albumin and total protein</h3>
+<p class="reading"><strong>Interpretation.</strong> Albumin is a component of total protein. That shared measurement helps explain the strong positive association.</p>
 <pre class="r"><code>result &lt;- findings[[&quot;2.2.2&quot;]]
 show_finding(result)</code></pre>
 <p><strong>Objective.</strong> How is albumin related to total
@@ -3090,6 +4218,7 @@ giving this association a part-whole component.</p>
 </div>
 <div id="ast-by-gender" class="section level3">
 <h3>2.2.3 AST by gender</h3>
+<p class="reading"><strong>Interpretation.</strong> Median AST was 46 among men and 30 among women. Large upper tails in both groups make the median a useful comparison.</p>
 <pre class="r"><code>result &lt;- findings[[&quot;2.2.3&quot;]]
 show_finding(result)</code></pre>
 <p><strong>Objective.</strong> Do AST levels differ by recorded
@@ -3164,6 +4293,7 @@ age and other clinical factors may differ by gender.</p>
 </div>
 <div id="alkaline-phosphatase-by-outcome" class="section level3">
 <h3>2.2.4 Alkaline phosphatase by outcome</h3>
+<p class="reading"><strong>Interpretation.</strong> Median ALP was 229 in the disease group versus 186 in the comparison group. Overlapping quartiles limit separation.</p>
 <pre class="r"><code>result &lt;- findings[[&quot;2.2.4&quot;]]
 show_finding(result)</code></pre>
 <p><strong>Objective.</strong> Does alkaline phosphatase differ by
@@ -3239,6 +4369,7 @@ arithmetic means and group distributions overlap.</p>
 </div>
 <div id="age-and-gender-groups" class="section level3">
 <h3>2.2.5 Age and gender groups</h3>
+<p class="reading"><strong>Interpretation.</strong> The male disease share was higher in every age band. The widest gap occurred at age 55 or older, where the female group included only 30 records.</p>
 <pre class="r"><code>result &lt;- findings[[&quot;2.2.5&quot;]]
 show_finding(result)</code></pre>
 <p><strong>Objective.</strong> How does the disease share vary across
@@ -3350,10 +4481,13 @@ show_test &lt;- function(test) {
   cat(&quot;\n\n&quot;, test$result, &quot;\n\n&quot;, test$interpretation, &quot;\n\n&quot;, sep = &quot;&quot;)
   print(test$distribution)
   print(test$plot)
-  print(knitr::kable(test$sensitivity))
+  sensitivity &lt;- test$sensitivity
+  sensitivity$P_value &lt;- sprintf(&quot;%.3e&quot;, sensitivity$P_value)
+  print(knitr::kable(sensitivity))
 }</code></pre>
 <div id="total-bilirubin-1" class="section level3">
 <h3>3.1 Total bilirubin</h3>
+<p class="reading"><strong>Interpretation.</strong> The 95% interval for the mean difference lies entirely above zero. Excluding exact repeats leaves the estimated gap positive at 3.105.</p>
 <pre class="r"><code>show_test(tests[[&quot;3.1&quot;]])</code></pre>
 <p>H0: mean difference = 0</p>
 <p>H1: mean difference != 0</p>
@@ -3522,23 +4656,24 @@ the independent-group assumptions.</p>
 <tr class="odd">
 <td align="left">Welch full sample</td>
 <td align="right">3.021908</td>
-<td align="right">0</td>
+<td align="right">4.912e-16</td>
 </tr>
 <tr class="even">
 <td align="left">Welch excluding exact repeats</td>
 <td align="right">3.104659</td>
-<td align="right">0</td>
+<td align="right">3.230e-16</td>
 </tr>
 <tr class="odd">
 <td align="left">Wilcoxon rank-sum</td>
 <td align="right">NA</td>
-<td align="right">0</td>
+<td align="right">2.290e-13</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div id="albumin-1" class="section level3">
 <h3>3.2 Albumin</h3>
+<p class="reading"><strong>Interpretation.</strong> The 95% interval lies entirely below zero. Removing exact repeats changes the estimate from -0.284 to -0.293. This second claim is exploratory.</p>
 <pre class="r"><code>show_test(tests[[&quot;3.2&quot;]])</code></pre>
 <p>H0: mean difference = 0</p>
 <p>H1: mean difference != 0</p>
@@ -3707,17 +4842,17 @@ independent-group assumptions.</p>
 <tr class="odd">
 <td align="left">Welch full sample</td>
 <td align="right">-0.2837345</td>
-<td align="right">9.77e-05</td>
+<td align="right">9.775e-05</td>
 </tr>
 <tr class="even">
 <td align="left">Welch excluding exact repeats</td>
 <td align="right">-0.2933948</td>
-<td align="right">6.70e-05</td>
+<td align="right">6.704e-05</td>
 </tr>
 <tr class="odd">
 <td align="left">Wilcoxon rank-sum</td>
 <td align="right">NA</td>
-<td align="right">5.57e-05</td>
+<td align="right">5.567e-05</td>
 </tr>
 </tbody>
 </table>
@@ -3772,6 +4907,7 @@ hist_chart(data, &quot;age&quot;, 23, &quot;Empirical Age distribution&quot;)</c
 <p><img role="img" aria-label src="data:image/png;base64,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LyOwd8lkNq4thWrrTnylteFWhht5GYG9SyazcW0pVFt34iutDacFpufFLzA9z3DDVK4thWrrTnylteG0wPS8+AWm5xlumMq1pVBt3YmvtDacFpieF7/A9DzDDVO5tqtWXSdq8+IrrQ2nBabnxS8wPc9ww1Su7apV14navPhKa8Npgel58QtMzzPcMJVru2rVdaI2L77S2nBaYHpe/ALT8ww3TOXarlp1najNi6+0NpwWmJ4Xv8D0PMMNU7m2q1ZdJ2rz4iutDacFpufFLzA9z3DDVK7tqlXXidq8+Eprw2mB6XnxC0zPM9wwlWu7atV1ojYvvtLacFpgel78AtPzDDdM5dquWnWdqM2Lr7Q2nBaYnhe/wPQ8ww1TubarVl0navPiK60NpwWm58UvMD3PcMNUru2qVdeJ2rz4SmvDaYHpefELTM8z3DCVa7tq1XWiNi++0tpwWmB6XvwC0/MMN0zl2q5adZ2ozYuvtDacFpieF7/A9DzDDVO5tqtWXSdq8+IrrQ2nBabnxS8wPc9ww1Su7apV14navPhKa8OtnpwoDbyQnhe/wPQ8ww1TubarVl0navPiK60NtzLcyMsI7F2CmY1ru2rVdaI2L77S2nArw428jMDeJZjZuLarVl0navPiK60NtzLcyMsI7F2CmY1ru2rVdaI2L77S2nArw428jMDeJZjZuLarVl0navPiK60NtzLcyMsI7F2CmY1ru2rVdaI2L77S2nArw428jMDeJZjZuLarVl0navPiK60NtzLcyMsI7F2CmY1ru2rVdaI2L77S2nArw428jMDeJZjZuLarVl0navPiK60NtzLcyMsI7F2CmY1ru2rVdaI2L77S2nArw428jMDeJZjZuLarVl0navPiK60NtzLcyMsI7F2CmY1ru2rVdaI2L77S2nArw428jMDeJZjZuLarVl0navPiK60NtzLcyMsI7F2CmY1ru2rVdaI2L77S2nArw428jMDeJZjZuLarVl0navPiK60NtzLcyMsI7F2CmY1ru2rVdaI2L77S2nBaYHpe/ALT8ww3TOXarlp1najNi6+0NpwWmJ4Xv8D0PMMNU7m2q1ZdJ2rz4iutDacFpufFLzA9z3DDVK7tqlXXidq8+Eprw2mB6XnxC0zPM9wwlWu7atV1ojYvvtLacFpgel78AtPzDDdM5dquWnWdqM2Lr7Q2nBaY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Halk12YnOnrgSSDcALtxwnGd4mXxzOWuas6OFYehcAMjJdwAp2P6/JVPwtsn3Zpp3iqZdM7D2bGzKBYBp0S4AU5HvLhw515UA7RrJmcxQjRVuIHxEm6A0xEt8zdrX769RUPxxlHf9+7cRdnJjBsYK+EGOB3VajTPXy8XB64W/D1h7aOumjy6u1j887UzGCFSuIExE26AU9Ja8Pekk4CLmNRc8/gsCjfWuIHREm6A0xKlm70Tx4P5qm6yCjdnMOPGbGIYL+EGODW3g8WBowV/t7MKF8u9FC6d1gEONDcoBaMm3ACn6OGfehb83c63r1YjUYfX9otpPKd0cFu8u0EpGDPhBgBIinADACRFuAEAkiLcAABJEW4AgKQINwBAUoQbACApwg0AkBThBgBIinADACRFuAEAkiLcAABJEW4AgKQINwBAUoQbACApwg0AkBThBgBIinADACRFuAEAkiLcAABJEW4AgKQINwBAUoQbACApwg0AkBThBgBIinADACRFuAEAkiLcAABJEW4AgKQINwBAUoQbACApwg0AkBThBgBIinADACRFuAEAkiLcAABJEW4AgKT8Hzk4nmWMtF/rAAAAAElFTkSuQmCC" alt width="100%" /></p>
 <div id="draws-of-size-15" class="section level3">
 <h3>4.1 25 draws of size 15</h3>
+<p class="reading"><strong>Interpretation.</strong> The reference age is 44.746 years. At n = 15, 23 of 25 intervals covered it (92%). Mean width was 16.65 years. The two misses illustrate sampling variability.</p>
 <pre class="r"><code>simulation &lt;- sims[[&quot;4.1&quot;]]
 stopifnot(nrow(simulation$table) == 25)
 knitr::kable(simulation$table, digits = 4)</code></pre>
@@ -4110,6 +5246,7 @@ knitr::kable(simulation$table, digits = 4)</code></pre>
 </div>
 <div id="draws-of-size-100" class="section level3">
 <h3>4.2 25 draws of size 100</h3>
+<p class="reading"><strong>Interpretation.</strong> At n = 100, 25 of 25 intervals covered the mean, two more than at n = 15. Mean width fell from 16.65 to 6.50 years, a 61% reduction. A perfect run of 25 intervals does not guarantee future coverage.</p>
 <pre class="r"><code>simulation &lt;- sims[[&quot;4.2&quot;]]
 stopifnot(nrow(simulation$table) == 25)
 knitr::kable(simulation$table, digits = 4)</code></pre>
@@ -4448,6 +5585,7 @@ knitr::kable(simulation$table, digits = 4)</code></pre>
 </div>
 <div id="draws-of-size-10" class="section level3">
 <h3>4.3 20 draws of size 10</h3>
+<p class="reading"><strong>Interpretation.</strong> At n = 10, 18 of 20 intervals covered the mean (90%). Mean width was 21.55 years. The sample means varied more at n = 10 than at n = 100 (SD 6.91 versus 1.28 years). Each miss changes the observed percentage by five points in this run.</p>
 <pre class="r"><code>simulation &lt;- sims[[&quot;4.3&quot;]]
 stopifnot(nrow(simulation$table) == 20)
 knitr::kable(simulation$table, digits = 4)</code></pre>

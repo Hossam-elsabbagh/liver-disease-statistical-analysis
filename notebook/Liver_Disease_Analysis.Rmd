@@ -21,6 +21,7 @@ img{border-radius:8px;max-width:100%}
 pre{background:#f0f5f7;border-color:#d9e4e9}
 .table{font-size:13px}
 @media(max-width:650px){.main-container{padding:16px!important}.title{font-size:34px}}
+details{margin:0 0 18px}summary{cursor:pointer;color:#086c70;font-weight:600}details pre{max-height:420px;overflow:auto} .reading,h3+p{padding:12px 16px;border-left:3px solid #087e81;background:#edf7f6} .table{display:block;overflow-x:auto} @media print{details{display:none}h3{break-after:avoid}img{break-inside:avoid}}
 </style>
 
 ## Project information
@@ -44,16 +45,1162 @@ library(ggplot2)
 library(knitr)
 knitr::opts_chunk$set(fig.width = 8.4, fig.height = 4.65, dpi = 135,
                      out.width = "100%", message = FALSE, warning = FALSE)
-root <- if (file.exists("R/load_project.R")) "." else ".."
-source(file.path(root, "R", "load_project.R"))
-source(file.path(root, "R", "project_outputs.R"))
+```
+
+The analysis uses readr, dplyr, tidyr, ggplot2, knitr and withr. Knit with rmarkdown and Pandoc. The notebook includes the supplied CSV and all analysis functions. The embedded copy preserves the original row order for seeded sampling.
+
+```{r course-data, include=FALSE}
+course_csv <- I("Age,Gender,Total_Bilirubin,Direct_Bilirubin,Alkaline_Phosphotase,Alamine_Aminotransferase,Aspartate_Aminotransferase,Total_Protiens,Albumin,Albumin_and_Globulin_Ratio,Dataset
+65,Female,0.7,0.1,187,16,18,6.8,3.3,0.9,1
+62,Male,10.9,5.5,699,64,100,7.5,3.2,0.74,1
+62,Male,7.3,4.1,490,60,68,7,3.3,0.89,1
+58,Male,1,0.4,182,14,20,6.8,3.4,1,1
+72,Male,3.9,2,195,27,59,7.3,2.4,0.4,1
+46,Male,1.8,0.7,208,19,14,7.6,4.4,1.3,1
+26,Female,0.9,0.2,154,16,12,7,3.5,1,1
+29,Female,0.9,0.3,202,14,11,6.7,3.6,1.1,1
+17,Male,0.9,0.3,202,22,19,7.4,4.1,1.2,2
+55,Male,0.7,0.2,290,53,58,6.8,3.4,1,1
+57,Male,0.6,0.1,210,51,59,5.9,2.7,0.8,1
+72,Male,2.7,1.3,260,31,56,7.4,3,0.6,1
+64,Male,0.9,0.3,310,61,58,7,3.4,0.9,2
+74,Female,1.1,0.4,214,22,30,8.1,4.1,1,1
+61,Male,0.7,0.2,145,53,41,5.8,2.7,0.87,1
+25,Male,0.6,0.1,183,91,53,5.5,2.3,0.7,2
+38,Male,1.8,0.8,342,168,441,7.6,4.4,1.3,1
+33,Male,1.6,0.5,165,15,23,7.3,3.5,0.92,2
+40,Female,0.9,0.3,293,232,245,6.8,3.1,0.8,1
+40,Female,0.9,0.3,293,232,245,6.8,3.1,0.8,1
+51,Male,2.2,1,610,17,28,7.3,2.6,0.55,1
+51,Male,2.9,1.3,482,22,34,7,2.4,0.5,1
+62,Male,6.8,3,542,116,66,6.4,3.1,0.9,1
+40,Male,1.9,1,231,16,55,4.3,1.6,0.6,1
+63,Male,0.9,0.2,194,52,45,6,3.9,1.85,2
+34,Male,4.1,2,289,875,731,5,2.7,1.1,1
+34,Male,4.1,2,289,875,731,5,2.7,1.1,1
+34,Male,6.2,3,240,1680,850,7.2,4,1.2,1
+20,Male,1.1,0.5,128,20,30,3.9,1.9,0.95,2
+84,Female,0.7,0.2,188,13,21,6,3.2,1.1,2
+57,Male,4,1.9,190,45,111,5.2,1.5,0.4,1
+52,Male,0.9,0.2,156,35,44,4.9,2.9,1.4,1
+57,Male,1,0.3,187,19,23,5.2,2.9,1.2,2
+38,Female,2.6,1.2,410,59,57,5.6,3,0.8,2
+38,Female,2.6,1.2,410,59,57,5.6,3,0.8,2
+30,Male,1.3,0.4,482,102,80,6.9,3.3,0.9,1
+17,Female,0.7,0.2,145,18,36,7.2,3.9,1.18,2
+46,Female,14.2,7.8,374,38,77,4.3,2,0.8,1
+48,Male,1.4,0.6,263,38,66,5.8,2.2,0.61,1
+47,Male,2.7,1.3,275,123,73,6.2,3.3,1.1,1
+45,Male,2.4,1.1,168,33,50,5.1,2.6,1,1
+62,Male,0.6,0.1,160,42,110,4.9,2.6,1.1,2
+42,Male,6.8,3.2,630,25,47,6.1,2.3,0.6,2
+50,Male,2.6,1.2,415,407,576,6.4,3.2,1,1
+85,Female,1,0.3,208,17,15,7,3.6,1,2
+35,Male,1.8,0.6,275,48,178,6.5,3.2,0.9,2
+21,Male,3.9,1.8,150,36,27,6.8,3.9,1.34,1
+40,Male,1.1,0.3,230,1630,960,4.9,2.8,1.3,1
+32,Female,0.6,0.1,176,39,28,6,3,1,1
+55,Male,18.4,8.8,206,64,178,6.2,1.8,0.4,1
+45,Female,0.7,0.2,170,21,14,5.7,2.5,0.7,1
+34,Female,0.6,0.1,161,15,19,6.6,3.4,1,1
+38,Male,3.1,1.6,253,80,406,6.8,3.9,1.3,1
+38,Male,1.1,0.3,198,86,150,6.3,3.5,1.2,1
+42,Male,8.9,4.5,272,31,61,5.8,2,0.5,1
+42,Male,8.9,4.5,272,31,61,5.8,2,0.5,1
+33,Male,0.8,0.2,198,26,23,8,4,1,2
+48,Female,0.9,0.2,175,24,54,5.5,2.7,0.9,2
+51,Male,0.8,0.2,367,42,18,5.2,2,0.6,1
+64,Male,1.1,0.5,145,20,24,5.5,3.2,1.39,2
+31,Female,0.8,0.2,158,21,16,6,3,1,1
+58,Male,1,0.5,158,37,43,7.2,3.6,1,1
+58,Male,1,0.5,158,37,43,7.2,3.6,1,1
+57,Male,0.7,0.2,208,35,97,5.1,2.1,0.7,1
+57,Male,1.3,0.4,259,40,86,6.5,2.5,0.6,1
+57,Male,1.4,0.7,470,62,88,5.6,2.5,0.8,1
+54,Male,2.2,1.2,195,55,95,6,3.7,1.6,1
+37,Male,1.8,0.8,215,53,58,6.4,3.8,1.4,1
+66,Male,0.7,0.2,239,27,26,6.3,3.7,1.4,1
+60,Male,0.8,0.2,215,24,17,6.3,3,0.9,2
+19,Female,0.7,0.2,186,166,397,5.5,3,1.2,1
+75,Female,0.8,0.2,188,20,29,4.4,1.8,0.6,1
+75,Female,0.8,0.2,205,27,24,4.4,2,0.8,1
+52,Male,0.6,0.1,171,22,16,6.6,3.6,1.2,1
+68,Male,0.7,0.1,145,20,22,5.8,2.9,1,1
+29,Female,0.7,0.1,162,52,41,5.2,2.5,0.9,2
+31,Male,0.9,0.2,518,189,17,5.3,2.3,0.7,1
+68,Female,0.6,0.1,1620,95,127,4.6,2.1,0.8,1
+70,Male,1.4,0.6,146,12,24,6.2,3.8,1.58,2
+58,Female,2.8,1.3,670,48,79,4.7,1.6,0.5,1
+58,Female,2.4,1.1,915,60,142,4.7,1.8,0.6,1
+29,Male,1,0.3,75,25,26,5.1,2.9,1.3,1
+49,Male,0.7,0.1,148,14,12,5.4,2.8,1,2
+33,Male,2,1,258,194,152,5.4,3,1.25,1
+32,Male,0.6,0.1,237,45,31,7.5,4.3,1.34,1
+14,Male,1.4,0.5,269,58,45,6.7,3.9,1.4,1
+13,Male,0.6,0.1,320,28,56,7.2,3.6,1,2
+58,Male,0.8,0.2,298,33,59,6.2,3.1,1,1
+18,Male,0.6,0.2,538,33,34,7.5,3.2,0.7,1
+60,Male,4,1.9,238,119,350,7.1,3.3,0.8,1
+60,Male,5.7,2.8,214,412,850,7.3,3.2,0.78,1
+60,Male,6.8,3.2,308,404,794,6.8,3,0.7,1
+60,Male,8.6,4,298,412,850,7.4,3,0.6,1
+60,Male,5.8,2.7,204,220,400,7,3,0.7,1
+60,Male,5.2,2.4,168,126,202,6.8,2.9,0.7,1
+75,Male,0.9,0.2,282,25,23,4.4,2.2,1,1
+39,Male,3.8,1.5,298,102,630,7.1,3.3,0.8,1
+39,Male,6.6,3,215,190,950,4,1.7,0.7,1
+18,Male,0.6,0.1,265,97,161,5.9,3.1,1.1,1
+18,Male,0.7,0.1,312,308,405,6.9,3.7,1.1,1
+27,Male,0.6,0.2,161,27,28,3.7,1.6,0.76,2
+27,Male,0.7,0.2,243,21,23,5.3,2.3,0.7,2
+17,Male,0.9,0.2,224,36,45,6.9,4.2,1.55,1
+55,Female,0.8,0.2,225,14,23,6.1,3.3,1.2,2
+63,Male,0.5,0.1,170,21,28,5.5,2.5,0.8,1
+36,Male,5.3,2.3,145,32,92,5.1,2.6,1,2
+36,Male,5.3,2.3,145,32,92,5.1,2.6,1,2
+36,Male,0.8,0.2,158,29,39,6,2.2,0.5,2
+36,Male,0.8,0.2,158,29,39,6,2.2,0.5,2
+36,Male,0.9,0.1,486,25,34,5.9,2.8,0.9,2
+24,Female,0.7,0.2,188,11,10,5.5,2.3,0.71,2
+48,Male,3.2,1.6,257,33,116,5.7,2.2,0.62,1
+27,Male,1.2,0.4,179,63,39,6.1,3.3,1.1,2
+74,Male,0.6,0.1,272,24,98,5,2,0.6,1
+50,Male,5.8,3,661,181,285,5.7,2.3,0.67,2
+50,Male,7.3,3.6,1580,88,64,5.6,2.3,0.6,2
+48,Male,0.7,0.1,1630,74,149,5.3,2,0.6,1
+32,Male,12.7,6.2,194,2000,2946,5.7,3.3,1.3,1
+32,Male,15.9,7,280,1350,1600,5.6,2.8,1,1
+32,Male,18,8.2,298,1250,1050,5.4,2.6,0.9,1
+32,Male,23,11.3,300,482,275,7.1,3.5,0.9,1
+32,Male,22.7,10.2,290,322,113,6.6,2.8,0.7,1
+58,Male,1.7,0.8,188,60,84,5.9,3.5,1.4,2
+64,Female,0.8,0.2,178,17,18,6.3,3.1,0.9,1
+28,Male,0.6,0.1,177,36,29,6.9,4.1,1.4,2
+60,Male,1.8,0.5,201,45,25,3.9,1.7,0.7,2
+48,Male,5.8,2.5,802,133,88,6,2.8,0.8,1
+64,Male,3,1.4,248,46,40,6.5,3.2,0.9,1
+58,Female,1.7,0.8,1896,61,83,8,3.9,0.95,1
+45,Male,2.8,1.7,263,57,65,5.1,2.3,0.8,1
+45,Male,3.2,1.4,512,50,58,6,2.7,0.8,1
+70,Female,0.7,0.2,237,18,28,5.8,2.5,0.75,2
+18,Female,0.8,0.2,199,34,31,6.5,3.5,1.16,2
+53,Male,0.9,0.4,238,17,14,6.6,2.9,0.8,1
+18,Male,1.8,0.7,178,35,36,6.8,3.6,1.1,1
+66,Male,11.3,5.6,1110,1250,4929,7,2.4,0.5,1
+46,Female,4.7,2.2,310,62,90,6.4,2.5,0.6,1
+18,Male,0.8,0.2,282,72,140,5.5,2.5,0.8,1
+18,Male,0.8,0.2,282,72,140,5.5,2.5,0.8,1
+15,Male,0.8,0.2,380,25,66,6.1,3.7,1.5,1
+60,Male,0.6,0.1,186,20,21,6.2,3.3,1.1,2
+66,Female,4.2,2.1,159,15,30,7.1,2.2,0.4,1
+30,Male,1.6,0.4,332,84,139,5.6,2.7,0.9,1
+30,Male,1.6,0.4,332,84,139,5.6,2.7,0.9,1
+45,Female,3.5,1.5,189,63,87,5.6,2.9,1,1
+65,Male,0.8,0.2,201,18,22,5.4,2.9,1.1,2
+66,Female,2.9,1.3,168,21,38,5.5,1.8,0.4,1
+65,Male,0.7,0.1,392,20,30,5.3,2.8,1.1,1
+50,Male,0.9,0.2,202,20,26,7.2,4.5,1.66,1
+60,Male,0.8,0.2,286,21,27,7.1,4,1.2,1
+56,Male,1.1,0.5,180,30,42,6.9,3.8,1.2,2
+50,Male,1.6,0.8,218,18,20,5.9,2.9,0.96,1
+46,Female,0.8,0.2,182,20,40,6,2.9,0.9,1
+52,Male,0.6,0.1,178,26,27,6.5,3.6,1.2,2
+34,Male,5.9,2.5,290,45,233,5.6,2.7,0.9,1
+34,Male,8.7,4,298,58,138,5.8,2.4,0.7,1
+32,Male,0.9,0.3,462,70,82,6.2,3.1,1,1
+72,Male,0.7,0.1,196,20,35,5.8,2,0.5,1
+72,Male,0.7,0.1,196,20,35,5.8,2,0.5,1
+50,Male,1.2,0.4,282,36,32,7.2,3.9,1.1,1
+60,Male,11,4.9,750,140,350,5.5,2.1,0.6,1
+60,Male,11.5,5,1050,99,187,6.2,2.8,0.8,1
+60,Male,5.8,2.7,599,43,66,5.4,1.8,0.5,1
+39,Male,1.9,0.9,180,42,62,7.4,4.3,1.38,1
+39,Male,1.9,0.9,180,42,62,7.4,4.3,1.38,1
+48,Male,4.5,2.3,282,13,74,7,2.4,0.52,1
+55,Male,75,3.6,332,40,66,6.2,2.5,0.6,1
+47,Female,3,1.5,292,64,67,5.6,1.8,0.47,1
+60,Male,22.8,12.6,962,53,41,6.9,3.3,0.9,1
+60,Male,8.9,4,950,33,32,6.8,3.1,0.8,1
+72,Male,1.7,0.8,200,28,37,6.2,3,0.93,1
+44,Female,1.9,0.6,298,378,602,6.6,3.3,1,1
+55,Male,14.1,7.6,750,35,63,5,1.6,0.47,1
+31,Male,0.6,0.1,175,48,34,6,3.7,1.6,1
+31,Male,0.6,0.1,175,48,34,6,3.7,1.6,1
+31,Male,0.8,0.2,198,43,31,7.3,4,1.2,1
+55,Male,0.8,0.2,482,112,99,5.7,2.6,0.8,1
+75,Male,14.8,9,1020,71,42,5.3,2.2,0.7,1
+75,Male,10.6,5,562,37,29,5.1,1.8,0.5,1
+75,Male,8,4.6,386,30,25,5.5,1.8,0.48,1
+75,Male,2.8,1.3,250,23,29,2.7,0.9,0.5,1
+75,Male,2.9,1.3,218,33,37,3,1.5,1,1
+65,Male,1.9,0.8,170,36,43,3.8,1.4,0.58,2
+40,Male,0.6,0.1,171,20,17,5.4,2.5,0.8,1
+64,Male,1.1,0.4,201,18,19,6.9,4.1,1.4,1
+38,Male,1.5,0.4,298,60,103,6,3,1,2
+60,Male,3.2,1.8,750,79,145,7.8,3.2,0.69,1
+60,Male,2.1,1,191,114,247,4,1.6,0.6,1
+60,Male,1.9,0.8,614,42,38,4.5,1.8,0.6,1
+48,Female,0.8,0.2,218,32,28,5.2,2.5,0.9,2
+60,Male,6.3,3.2,314,118,114,6.6,3.7,1.27,1
+60,Male,5.8,3,257,107,104,6.6,3.5,1.12,1
+60,Male,2.3,0.6,272,79,51,6.6,3.5,1.1,1
+49,Male,1.3,0.4,206,30,25,6,3.1,1.06,2
+49,Male,2,0.6,209,48,32,5.7,3,1.1,2
+60,Male,2.4,1,1124,30,54,5.2,1.9,0.5,1
+60,Male,2,1.1,664,52,104,6,2.1,0.53,1
+26,Female,0.6,0.2,142,12,32,5.7,2.4,0.75,1
+41,Male,0.9,0.2,169,22,18,6.1,3,0.9,2
+7,Female,27.2,11.8,1420,790,1050,6.1,2,0.4,1
+49,Male,0.6,0.1,218,50,53,5,2.4,0.9,1
+49,Male,0.6,0.1,218,50,53,5,2.4,0.9,1
+38,Female,0.8,0.2,145,19,23,6.1,3.1,1.03,2
+21,Male,1,0.3,142,27,21,6.4,3.5,1.2,2
+21,Male,0.7,0.2,135,27,26,6.4,3.3,1,2
+45,Male,2.5,1.2,163,28,22,7.6,4,1.1,1
+40,Male,3.6,1.8,285,50,60,7,2.9,0.7,1
+40,Male,3.9,1.7,350,950,1500,6.7,3.8,1.3,1
+70,Female,0.9,0.3,220,53,95,6.1,2.8,0.68,1
+45,Female,0.9,0.3,189,23,33,6.6,3.9,,1
+28,Male,0.8,0.3,190,20,14,4.1,2.4,1.4,1
+42,Male,2.7,1.3,219,60,180,7,3.2,0.8,1
+22,Male,2.7,1,160,82,127,5.5,3.1,1.2,2
+8,Female,0.9,0.2,401,25,58,7.5,3.4,0.8,1
+38,Male,1.7,1,180,18,34,7.2,3.6,1,1
+66,Male,0.6,0.2,100,17,148,5,3.3,1.9,2
+55,Male,0.9,0.2,116,36,16,6.2,3.2,1,2
+49,Male,1.1,0.5,159,30,31,7,4.3,1.5,1
+6,Male,0.6,0.1,289,38,30,4.8,2,0.7,2
+37,Male,0.8,0.2,125,41,39,6.4,3.4,1.1,1
+37,Male,0.8,0.2,147,27,46,5,2.5,1,1
+47,Male,0.9,0.2,192,38,24,7.3,4.3,1.4,1
+47,Male,0.9,0.2,265,40,28,8,4,1,1
+50,Male,1.1,0.3,175,20,19,7.1,4.5,1.7,2
+70,Male,1.7,0.5,400,56,44,5.7,3.1,1.1,1
+26,Male,0.6,0.2,120,45,51,7.9,4,1,1
+26,Male,1.3,0.4,173,38,62,8,4,1,1
+68,Female,0.7,0.2,186,18,15,6.4,3.8,1.4,1
+65,Female,1,0.3,202,26,13,5.3,2.6,0.9,2
+46,Male,0.6,0.2,290,26,21,6,3,1,1
+61,Male,1.5,0.6,196,61,85,6.7,3.8,1.3,2
+61,Male,0.8,0.1,282,85,231,8.5,4.3,1,1
+50,Male,2.7,1.6,157,149,156,7.9,3.1,0.6,1
+33,Male,2,1.4,2110,48,89,6.2,3,0.9,1
+40,Female,0.9,0.2,285,32,27,7.7,3.5,0.8,1
+60,Male,1.5,0.6,360,230,298,4.5,2,0.8,1
+22,Male,0.8,0.2,300,57,40,7.9,3.8,0.9,2
+35,Female,0.9,0.3,158,20,16,8,4,1,1
+35,Female,0.9,0.2,190,40,35,7.3,4.7,1.8,2
+40,Male,0.9,0.3,196,69,48,6.8,3.1,0.8,1
+48,Male,0.7,0.2,165,32,30,8,4,1,2
+51,Male,0.8,0.2,230,24,46,6.5,3.1,,1
+29,Female,0.8,0.2,205,30,23,8.2,4.1,1,1
+28,Female,0.9,0.2,316,25,23,8.5,5.5,1.8,1
+54,Male,0.8,0.2,218,20,19,6.3,2.5,0.6,1
+54,Male,0.9,0.2,290,15,18,6.1,2.8,0.8,1
+55,Male,1.8,9,272,22,79,6.1,2.7,0.7,1
+55,Male,0.9,0.2,190,25,28,5.9,2.7,0.8,1
+40,Male,0.7,0.1,202,37,29,5,2.6,1,1
+33,Male,1.2,0.3,498,28,25,7,3,0.7,1
+33,Male,2.1,1.3,480,38,22,6.5,3,0.8,1
+33,Male,0.9,0.8,680,37,40,5.9,2.6,0.8,1
+65,Male,1.1,0.3,258,48,40,7,3.9,1.2,2
+35,Female,0.6,0.2,180,12,15,5.2,2.7,,2
+38,Female,0.7,0.1,152,90,21,7.1,4.2,1.4,2
+38,Male,1.7,0.7,859,89,48,6,3,1,1
+50,Male,0.9,0.3,901,23,17,6.2,3.5,1.2,1
+44,Male,0.8,0.2,335,148,86,5.6,3,1.1,1
+36,Male,0.8,0.2,182,31,34,6.4,3.8,1.4,2
+42,Male,30.5,14.2,285,65,130,5.2,2.1,0.6,1
+42,Male,16.4,8.9,245,56,87,5.4,2,0.5,1
+33,Male,1.5,7,505,205,140,7.5,3.9,1,1
+18,Male,0.8,0.2,228,55,54,6.9,4,1.3,1
+38,Female,0.8,0.2,185,25,21,7,3,0.7,1
+38,Male,0.8,0.2,247,55,92,7.4,4.3,1.38,2
+4,Male,0.9,0.2,348,30,34,8,4,1,2
+62,Male,1.2,0.4,195,38,54,6.3,3.8,1.5,1
+43,Female,0.9,0.3,140,12,29,7.4,3.5,1.8,1
+40,Male,14.5,6.4,358,50,75,5.7,2.1,0.5,1
+26,Male,0.6,0.1,110,15,20,2.8,1.6,1.3,1
+37,Male,0.7,0.2,235,96,54,9.5,4.9,1,1
+4,Male,0.8,0.2,460,152,231,6.5,3.2,0.9,2
+21,Male,18.5,9.5,380,390,500,8.2,4.1,1,1
+30,Male,0.7,0.2,262,15,18,9.6,4.7,1.2,1
+33,Male,1.8,0.8,196,25,22,8,4,1,1
+26,Male,1.9,0.8,180,22,19,8.2,4.1,1,2
+35,Male,0.9,0.2,190,25,20,6.4,3.6,1.2,2
+60,Male,2,0.8,190,45,40,6,2.8,0.8,1
+45,Male,2.2,0.8,209,25,20,8,4,1,1
+48,Female,1,1.4,144,18,14,8.3,4.2,1,1
+58,Male,0.8,0.2,123,56,48,6,3,1,1
+50,Male,0.7,0.2,192,18,15,7.4,4.2,1.3,2
+50,Male,0.7,0.2,188,12,14,7,3.4,0.9,1
+18,Male,1.3,0.7,316,10,21,6,2.1,0.5,2
+18,Male,0.9,0.3,300,30,48,8,4,1,1
+13,Male,1.5,0.5,575,29,24,7.9,3.9,0.9,1
+34,Female,0.8,0.2,192,15,12,8.6,4.7,1.2,1
+43,Male,1.3,0.6,155,15,20,8,4,1,2
+50,Female,1,0.5,239,16,39,7.5,3.7,0.9,1
+57,Male,4.5,2.3,315,120,105,7,4,1.3,1
+45,Female,1,0.3,250,48,44,8.6,4.3,1,1
+60,Male,0.7,0.2,174,32,14,7.8,4.2,1.1,2
+45,Male,0.6,0.2,245,22,24,7.1,3.4,0.9,1
+23,Male,1.1,0.5,191,37,41,7.7,4.3,1.2,2
+22,Male,2.4,1,340,25,21,8.3,4.5,1.1,1
+22,Male,0.6,0.2,202,78,41,8,3.9,0.9,1
+74,Female,0.9,0.3,234,16,19,7.9,4,1,1
+25,Female,0.9,0.3,159,24,25,6.9,4.4,1.7,2
+31,Female,1.1,0.3,190,26,15,7.9,3.8,0.9,1
+24,Female,0.9,0.2,195,40,35,7.4,4.1,1.2,2
+58,Male,0.8,0.2,180,32,25,8.2,4.4,1.1,2
+51,Female,0.9,0.2,280,21,30,6.7,3.2,0.8,1
+50,Female,1.7,0.6,430,28,32,6.8,3.5,1,1
+50,Male,0.7,0.2,206,18,17,8.4,4.2,1,2
+55,Female,0.8,0.2,155,21,17,6.9,3.8,1.4,1
+54,Female,1.4,0.7,195,36,16,7.9,3.7,0.9,2
+48,Male,1.6,1,588,74,113,7.3,2.4,0.4,1
+30,Male,0.8,0.2,174,21,47,4.6,2.3,1,1
+45,Female,0.8,0.2,165,22,18,8.2,4.1,1,1
+48,Female,1.1,0.7,527,178,250,8,4.2,1.1,1
+51,Male,0.8,0.2,175,48,22,8.1,4.6,1.3,1
+54,Female,23.2,12.6,574,43,47,7.2,3.5,0.9,1
+27,Male,1.3,0.6,106,25,54,8.5,4.8,,2
+30,Female,0.8,0.2,158,25,22,7.9,4.5,1.3,2
+26,Male,2,0.9,195,24,65,7.8,4.3,1.2,1
+22,Male,0.9,0.3,179,18,21,6.7,3.7,1.2,2
+44,Male,0.9,0.2,182,29,82,7.1,3.7,1,2
+35,Male,0.7,0.2,198,42,30,6.8,3.4,1,1
+38,Male,3.7,2.2,216,179,232,7.8,4.5,1.3,1
+14,Male,0.9,0.3,310,21,16,8.1,4.2,1,2
+30,Female,0.7,0.2,63,31,27,5.8,3.4,1.4,1
+30,Female,0.8,0.2,198,30,58,5.2,2.8,1.1,1
+36,Male,1.7,0.5,205,36,34,7.1,3.9,1.2,1
+12,Male,0.8,0.2,302,47,67,6.7,3.5,1.1,2
+60,Male,2.6,1.2,171,42,37,5.4,2.7,1,1
+42,Male,0.8,0.2,158,27,23,6.7,3.1,0.8,2
+36,Female,1.2,0.4,358,160,90,8.3,4.4,1.1,2
+24,Male,3.3,1.6,174,11,33,7.6,3.9,1,2
+43,Male,0.8,0.2,192,29,20,6,2.9,0.9,2
+21,Male,0.7,0.2,211,14,23,7.3,4.1,1.2,2
+26,Male,2,0.9,157,54,68,6.1,2.7,0.8,1
+26,Male,1.7,0.6,210,62,56,5.4,2.2,0.6,1
+26,Male,7.1,3.3,258,80,113,6.2,2.9,0.8,1
+36,Female,0.7,0.2,152,21,25,5.9,3.1,1.1,2
+13,Female,0.7,0.2,350,17,24,7.4,4,1.1,1
+13,Female,0.7,0.1,182,24,19,8.9,4.9,1.2,1
+75,Male,6.7,3.6,458,198,143,6.2,3.2,1,1
+75,Male,2.5,1.2,375,85,68,6.4,2.9,0.8,1
+75,Male,1.8,0.8,405,79,50,6.1,2.9,0.9,1
+75,Male,1.4,0.4,215,50,30,5.9,2.6,0.7,1
+75,Male,0.9,0.2,206,44,33,6.2,2.9,0.8,1
+36,Female,0.8,0.2,650,70,138,6.6,3.1,0.8,1
+35,Male,0.8,0.2,198,36,32,7,4,1.3,2
+70,Male,3.1,1.6,198,40,28,5.6,2,0.5,1
+37,Male,0.8,0.2,195,60,40,8.2,5,1.5,2
+60,Male,2.9,1.3,230,32,44,5.6,2,0.5,1
+46,Male,0.6,0.2,115,14,11,6.9,3.4,0.9,1
+38,Male,0.7,0.2,216,349,105,7,3.5,1,1
+70,Male,1.3,0.4,358,19,14,6.1,2.8,0.8,1
+49,Female,0.8,0.2,158,19,15,6.6,3.6,1.2,2
+37,Male,1.8,0.8,145,62,58,5.7,2.9,1,1
+37,Male,1.3,0.4,195,41,38,5.3,2.1,0.6,1
+26,Female,0.7,0.2,144,36,33,8.2,4.3,1.1,1
+48,Female,1.4,0.8,621,110,176,7.2,3.9,1.1,1
+48,Female,0.8,0.2,150,25,23,7.5,3.9,1,1
+19,Male,1.4,0.8,178,13,26,8,4.6,1.3,2
+33,Male,0.7,0.2,256,21,30,8.5,3.9,0.8,1
+33,Male,2.1,0.7,205,50,38,6.8,3,0.7,1
+37,Male,0.7,0.2,176,28,34,5.6,2.6,0.8,1
+69,Female,0.8,0.2,146,42,70,8.4,4.9,1.4,2
+24,Male,0.7,0.2,218,47,26,6.6,3.3,1,1
+65,Female,0.7,0.2,182,23,28,6.8,2.9,0.7,2
+55,Male,1.1,0.3,215,21,15,6.2,2.9,0.8,2
+42,Female,0.9,0.2,165,26,29,8.5,4.4,1,2
+21,Male,0.8,0.2,183,33,57,6.8,3.5,1,2
+40,Male,0.7,0.2,176,28,43,5.3,2.4,0.8,2
+16,Male,0.7,0.2,418,28,35,7.2,4.1,1.3,2
+60,Male,2.2,1,271,45,52,6.1,2.9,0.9,2
+42,Female,0.8,0.2,182,22,20,7.2,3.9,1.1,1
+58,Female,0.8,0.2,130,24,25,7,4,1.3,1
+54,Female,22.6,11.4,558,30,37,7.8,3.4,0.8,1
+33,Male,0.8,0.2,135,30,29,7.2,4.4,1.5,2
+48,Male,0.7,0.2,326,29,17,8.7,5.5,1.7,1
+25,Female,0.7,0.1,140,32,25,7.6,4.3,1.3,2
+56,Female,0.7,0.1,145,26,23,7,4,1.3,2
+47,Male,3.5,1.6,206,32,31,6.8,3.4,1,1
+33,Male,0.7,0.1,168,35,33,7,3.7,1.1,1
+20,Female,0.6,0.2,202,12,13,6.1,3,0.9,2
+50,Female,0.7,0.1,192,20,41,7.3,3.3,0.8,1
+72,Male,0.7,0.2,185,16,22,7.3,3.7,1,2
+50,Male,1.7,0.8,331,36,53,7.3,3.4,0.9,1
+39,Male,0.6,0.2,188,28,43,8.1,3.3,0.6,1
+58,Female,0.7,0.1,172,27,22,6.7,3.2,0.9,1
+60,Female,1.4,0.7,159,10,12,4.9,2.5,1,2
+34,Male,3.7,2.1,490,115,91,6.5,2.8,0.7,1
+50,Male,0.8,0.2,152,29,30,7.4,4.1,1.3,1
+38,Male,2.7,1.4,105,25,21,7.5,4.2,1.2,2
+51,Male,0.8,0.2,160,34,20,6.9,3.7,1.1,1
+46,Male,0.8,0.2,160,31,40,7.3,3.8,1.1,1
+72,Male,0.6,0.1,102,31,35,6.3,3.2,1,1
+72,Male,0.8,0.2,148,23,35,6,3,1,1
+75,Male,0.9,0.2,162,25,20,6.9,3.7,1.1,1
+41,Male,7.5,4.3,149,94,92,6.3,3.1,0.9,1
+41,Male,2.7,1.3,580,142,68,8,4,1,1
+48,Female,1,0.3,310,37,56,5.9,2.5,0.7,1
+45,Male,0.8,0.2,140,24,20,6.3,3.2,1,2
+74,Male,1,0.3,175,30,32,6.4,3.4,1.1,1
+78,Male,1,0.3,152,28,70,6.3,3.1,0.9,1
+38,Male,0.8,0.2,208,25,50,7.1,3.7,1,1
+27,Male,1,0.2,205,137,145,6,3,1,1
+66,Female,0.7,0.2,162,24,20,6.4,3.2,1,2
+50,Male,7.3,3.7,92,44,236,6.8,1.6,0.3,1
+42,Female,0.5,0.1,162,155,108,8.1,4,0.9,1
+65,Male,0.7,0.2,199,19,22,6.3,3.6,1.3,2
+22,Male,0.8,0.2,198,20,26,6.8,3.9,1.3,1
+31,Female,0.8,0.2,215,15,21,7.6,4,1.1,1
+45,Male,0.7,0.2,180,18,58,6.7,3.7,1.2,2
+12,Male,1,0.2,719,157,108,7.2,3.7,1,1
+48,Male,2.4,1.1,554,141,73,7.5,3.6,0.9,1
+48,Male,5,2.6,555,284,190,6.5,3.3,1,1
+18,Male,1.4,0.6,215,440,850,5,1.9,0.6,1
+23,Female,2.3,0.8,509,28,44,6.9,2.9,0.7,2
+65,Male,4.9,2.7,190,33,71,7.1,2.9,0.7,1
+48,Male,0.7,0.2,208,15,30,4.6,2.1,0.8,2
+65,Male,1.4,0.6,260,28,24,5.2,2.2,0.7,2
+70,Male,1.3,0.3,690,93,40,3.6,2.7,0.7,1
+70,Male,0.6,0.1,862,76,180,6.3,2.7,0.75,1
+11,Male,0.7,0.1,592,26,29,7.1,4.2,1.4,2
+50,Male,4.2,2.3,450,69,50,7,3,0.7,1
+55,Female,8.2,3.9,1350,52,65,6.7,2.9,0.7,1
+55,Female,10.9,5.1,1350,48,57,6.4,2.3,0.5,1
+26,Male,1,0.3,163,48,71,7.1,3.7,1,2
+41,Male,1.2,0.5,246,34,42,6.9,3.4,0.97,1
+53,Male,1.6,0.9,178,44,59,6.5,3.9,1.5,2
+32,Female,0.7,0.1,240,12,15,7,3,0.7,1
+58,Male,0.4,0.1,100,59,126,4.3,2.5,1.4,1
+45,Male,1.3,0.6,166,49,42,5.6,2.5,0.8,2
+65,Male,0.9,0.2,170,33,66,7,3,0.75,1
+52,Female,0.6,0.1,194,10,12,6.9,3.3,0.9,2
+73,Male,1.9,0.7,1750,102,141,5.5,2,0.5,1
+53,Female,0.7,0.1,182,20,33,4.8,1.9,0.6,1
+47,Female,0.8,0.2,236,10,13,6.7,2.9,0.76,2
+29,Male,0.7,0.2,165,55,87,7.5,4.6,1.58,1
+41,Female,0.9,0.2,201,31,24,7.6,3.8,1,2
+30,Female,0.7,0.2,194,32,36,7.5,3.6,0.92,2
+17,Female,0.5,0.1,206,28,21,7.1,4.5,1.7,2
+23,Male,1,0.3,212,41,80,6.2,3.1,1,1
+35,Male,1.6,0.7,157,15,44,5.2,2.5,0.9,1
+65,Male,0.8,0.2,162,30,90,3.8,1.4,0.5,1
+42,Female,0.8,0.2,168,25,18,6.2,3.1,1,1
+49,Female,0.8,0.2,198,23,20,7,4.3,1.5,1
+42,Female,2.3,1.1,292,29,39,4.1,1.8,0.7,1
+42,Female,7.4,3.6,298,52,102,4.6,1.9,0.7,1
+42,Female,0.7,0.2,152,35,81,6.2,3.2,1.06,1
+61,Male,0.8,0.2,163,18,19,6.3,2.8,0.8,2
+17,Male,0.9,0.2,279,40,46,7.3,4,1.2,2
+54,Male,0.8,0.2,181,35,20,5.5,2.7,0.96,1
+45,Female,23.3,12.8,1550,425,511,7.7,3.5,0.8,1
+48,Female,0.8,0.2,142,26,25,6,2.6,0.7,1
+48,Female,0.9,0.2,173,26,27,6.2,3.1,1,1
+65,Male,7.9,4.3,282,50,72,6,3,1,1
+35,Male,0.8,0.2,279,20,25,7.2,3.2,0.8,1
+58,Male,0.9,0.2,1100,25,36,7.1,3.5,0.9,1
+46,Male,0.7,0.2,224,40,23,7.1,3,0.7,1
+28,Male,0.6,0.2,159,15,16,7,3.5,1,2
+21,Female,0.6,0.1,186,25,22,6.8,3.4,1,1
+32,Male,0.7,0.2,189,22,43,7.4,3.1,0.7,2
+61,Male,0.8,0.2,192,28,35,6.9,3.4,0.9,2
+26,Male,6.8,3.2,140,37,19,3.6,0.9,0.3,1
+65,Male,1.1,0.5,686,16,46,5.7,1.5,0.35,1
+22,Female,2.2,1,215,159,51,5.5,2.5,0.8,1
+28,Female,0.8,0.2,309,55,23,6.8,4.1,1.51,1
+38,Male,0.7,0.2,110,22,18,6.4,2.5,0.64,1
+25,Male,0.8,0.1,130,23,42,8,4,1,1
+45,Female,0.7,0.2,164,21,53,4.5,1.4,0.45,2
+45,Female,0.6,0.1,270,23,42,5.1,2,0.5,2
+28,Female,0.6,0.1,137,22,16,4.9,1.9,0.6,2
+28,Female,1,0.3,90,18,108,6.8,3.1,0.8,2
+66,Male,1,0.3,190,30,54,5.3,2.1,0.6,1
+66,Male,0.8,0.2,165,22,32,4.4,2,0.8,1
+66,Male,1.1,0.5,167,13,56,7.1,4.1,1.36,1
+49,Female,0.6,0.1,185,17,26,6.6,2.9,0.7,2
+42,Male,0.7,0.2,197,64,33,5.8,2.4,0.7,2
+42,Male,1,0.3,154,38,21,6.8,3.9,1.3,2
+35,Male,2,1.1,226,33,135,6,2.7,0.8,2
+38,Male,2.2,1,310,119,42,7.9,4.1,1,2
+38,Male,0.9,0.3,310,15,25,5.5,2.7,1,1
+55,Male,0.6,0.2,220,24,32,5.1,2.4,0.88,1
+33,Male,7.1,3.7,196,622,497,6.9,3.6,1.09,1
+33,Male,3.4,1.6,186,779,844,7.3,3.2,0.7,1
+7,Male,0.5,0.1,352,28,51,7.9,4.2,1.1,2
+45,Male,2.3,1.3,282,132,368,7.3,4,1.2,1
+45,Male,1.1,0.4,92,91,188,7.2,3.8,1.11,1
+30,Male,0.8,0.2,182,46,57,7.8,4.3,1.2,2
+62,Male,5,2.1,103,18,40,5,2.1,1.72,1
+22,Female,6.7,3.2,850,154,248,6.2,2.8,0.8,1
+42,Female,0.8,0.2,195,18,15,6.7,3,0.8,1
+32,Male,0.7,0.2,276,102,190,6,2.9,0.93,1
+60,Male,0.7,0.2,171,31,26,7,3.5,1,2
+65,Male,0.8,0.1,146,17,29,5.9,3.2,1.18,2
+53,Female,0.8,0.2,193,96,57,6.7,3.6,1.16,1
+27,Male,1,0.3,180,56,111,6.8,3.9,1.85,2
+35,Female,1,0.3,805,133,103,7.9,3.3,0.7,1
+65,Male,0.7,0.2,265,30,28,5.2,1.8,0.52,2
+25,Male,0.7,0.2,185,196,401,6.5,3.9,1.5,1
+32,Male,0.7,0.2,165,31,29,6.1,3,0.96,2
+24,Male,1,0.2,189,52,31,8,4.8,1.5,1
+67,Male,2.2,1.1,198,42,39,7.2,3,0.7,1
+68,Male,1.8,0.5,151,18,22,6.5,4,1.6,1
+55,Male,3.6,1.6,349,40,70,7.2,2.9,0.6,1
+70,Male,2.7,1.2,365,62,55,6,2.4,0.6,1
+36,Male,2.8,1.5,305,28,76,5.9,2.5,0.7,1
+42,Male,0.8,0.2,127,29,30,4.9,2.7,1.2,1
+53,Male,19.8,10.4,238,39,221,8.1,2.5,0.4,1
+32,Male,30.5,17.1,218,39,79,5.5,2.7,0.9,1
+32,Male,32.6,14.1,219,95,235,5.8,3.1,1.1,1
+56,Male,17.7,8.8,239,43,185,5.6,2.4,0.7,1
+50,Male,0.9,0.3,194,190,73,7.5,3.9,1,1
+46,Male,18.4,8.5,450,119,230,7.5,3.3,0.7,1
+46,Male,20,10,254,140,540,5.4,3,1.2,1
+37,Female,0.8,0.2,205,31,36,9.2,4.6,1,2
+45,Male,2.2,1.6,320,37,48,6.8,3.4,1,1
+56,Male,1,0.3,195,22,28,5.8,2.6,0.8,2
+69,Male,0.9,0.2,215,32,24,6.9,3,0.7,1
+49,Male,1,0.3,230,48,58,8.4,4.2,1,1
+49,Male,3.9,2.1,189,65,181,6.9,3,0.7,1
+60,Male,0.9,0.3,168,16,24,6.7,3,0.8,1
+28,Male,0.9,0.2,215,50,28,8,4,1,1
+45,Male,2.9,1.4,210,74,68,7.2,3.6,1,1
+35,Male,26.3,12.1,108,168,630,9.2,2,0.3,1
+62,Male,1.8,0.9,224,69,155,8.6,4,0.8,1
+55,Male,4.4,2.9,230,14,25,7.1,2.1,0.4,1
+46,Female,0.8,0.2,185,24,15,7.9,3.7,0.8,1
+50,Male,0.6,0.2,137,15,16,4.8,2.6,1.1,1
+29,Male,0.8,0.2,156,12,15,6.8,3.7,1.1,2
+53,Female,0.9,0.2,210,35,32,8,3.9,0.9,2
+46,Male,9.4,5.2,268,21,63,6.4,2.8,0.8,1
+40,Male,3.5,1.6,298,68,200,7.1,3.4,0.9,1
+45,Male,1.7,0.8,315,12,38,6.3,2.1,0.5,1
+55,Male,3.3,1.5,214,54,152,5.1,1.8,0.5,1
+22,Female,1.1,0.3,138,14,21,7,3.8,1.1,2
+40,Male,30.8,18.3,285,110,186,7.9,2.7,0.5,1
+62,Male,0.7,0.2,162,12,17,8.2,3.2,0.6,2
+46,Female,1.4,0.4,298,509,623,3.6,1,0.3,1
+39,Male,1.6,0.8,230,88,74,8,4,1,2
+60,Male,19.6,9.5,466,46,52,6.1,2,0.4,1
+46,Male,15.8,7.2,227,67,220,6.9,2.6,0.6,1
+10,Female,0.8,0.1,395,25,75,7.6,3.6,0.9,1
+52,Male,1.8,0.8,97,85,78,6.4,2.7,0.7,1
+65,Female,0.7,0.2,406,24,45,7.2,3.5,0.9,2
+42,Male,0.8,0.2,114,21,23,7,3,0.7,2
+42,Male,0.8,0.2,198,29,19,6.6,3,0.8,2
+62,Male,0.7,0.2,173,46,47,7.3,4.1,1.2,2
+40,Male,1.2,0.6,204,23,27,7.6,4,1.1,1
+54,Female,5.5,3.2,350,67,42,7,3.2,0.8,1
+45,Female,0.7,0.2,153,41,42,4.5,2.2,0.9,2
+45,Male,20.2,11.7,188,47,32,5.4,2.3,0.7,1
+50,Female,27.7,10.8,380,39,348,7.1,2.3,0.4,1
+42,Male,11.1,6.1,214,60,186,6.9,2.8,2.8,1
+40,Female,2.1,1,768,74,141,7.8,4.9,1.6,1
+46,Male,3.3,1.5,172,25,41,5.6,2.4,0.7,1
+29,Male,1.2,0.4,160,20,22,6.2,3,0.9,2
+45,Male,0.6,0.1,196,29,30,5.8,2.9,1,1
+46,Male,10.2,4.2,232,58,140,7,2.7,0.6,1
+73,Male,1.8,0.9,220,20,43,6.5,3,0.8,1
+55,Male,0.8,0.2,290,139,87,7,3,0.7,1
+51,Male,0.7,0.1,180,25,27,6.1,3.1,1,1
+51,Male,2.9,1.2,189,80,125,6.2,3.1,1,1
+51,Male,4,2.5,275,382,330,7.5,4,1.1,1
+26,Male,42.8,19.7,390,75,138,7.5,2.6,0.5,1
+66,Male,15.2,7.7,356,321,562,6.5,2.2,0.4,1
+66,Male,16.6,7.6,315,233,384,6.9,2,0.4,1
+66,Male,17.3,8.5,388,173,367,7.8,2.6,0.5,1
+64,Male,1.4,0.5,298,31,83,7.2,2.6,0.5,1
+38,Female,0.6,0.1,165,22,34,5.9,2.9,0.9,2
+43,Male,22.5,11.8,143,22,143,6.6,2.1,0.46,1
+50,Female,1,0.3,191,22,31,7.8,4,1,2
+52,Male,2.7,1.4,251,20,40,6,1.7,0.39,1
+20,Female,16.7,8.4,200,91,101,6.9,3.5,1.02,1
+16,Male,7.7,4.1,268,213,168,7.1,4,1.2,1
+16,Male,2.6,1.2,236,131,90,5.4,2.6,0.9,1
+90,Male,1.1,0.3,215,46,134,6.9,3,0.7,1
+32,Male,15.6,9.5,134,54,125,5.6,4,2.5,1
+32,Male,3.7,1.6,612,50,88,6.2,1.9,0.4,1
+32,Male,12.1,6,515,48,92,6.6,2.4,0.5,1
+32,Male,25,13.7,560,41,88,7.9,2.5,2.5,1
+32,Male,15,8.2,289,58,80,5.3,2.2,0.7,1
+32,Male,12.7,8.4,190,28,47,5.4,2.6,0.9,1
+60,Male,0.5,0.1,500,20,34,5.9,1.6,0.37,2
+40,Male,0.6,0.1,98,35,31,6,3.2,1.1,1
+52,Male,0.8,0.2,245,48,49,6.4,3.2,1,1
+31,Male,1.3,0.5,184,29,32,6.8,3.4,1,1
+38,Male,1,0.3,216,21,24,7.3,4.4,1.5,2")
+```
+
+prepare_data reads the CSV with explicit types, checks the schema, converts invalid values to missing and assigns the two outcome labels. It returns the raw rows, cleaned rows, missing counts and audit. The summary functions take numeric vectors or groups and return valid counts, quartiles, means and spread.
+
+```{r data-preprocessing-functions}
+project_title <- "Liver Disease in Routine Blood Tests"
+dataset_url <- "https://doi.org/10.24432/C5D02C"
+team <- data.frame(Student = c("Hossam Elsabbagh", "Mohamed Islam", "Ammar Ahmed", "Abdelrahman Elsayed"),
+                   ID = c("202202228", "202201690", "202300877", "202202049"))
+disease_levels <- c("Liver Disease", "No Liver Disease")
+source_columns <- c("Age", "Gender", "Total_Bilirubin", "Direct_Bilirubin",
+                    "Alkaline_Phosphotase", "Alamine_Aminotransferase",
+                    "Aspartate_Aminotransferase", "Total_Protiens", "Albumin",
+                    "Albumin_and_Globulin_Ratio", "Dataset")
+field_names <- c("age", "gender", "total_bilirubin", "direct_bilirubin", "alp",
+                 "alt", "ast", "total_protein", "albumin", "ag_ratio", "disease")
+dictionary <- data.frame(
+  Variable = field_names,
+  Label = c("Age", "Gender", "Total bilirubin", "Direct bilirubin",
+            "Alkaline phosphatase", "ALT", "AST", "Total protein",
+            "Albumin", "Albumin-to-globulin ratio", "Disease status"),
+  Description = c("Age at record, top-coded at 90", "Recorded Female or Male category",
+                  "Total serum bilirubin", "Direct serum bilirubin", "Alkaline phosphatase activity",
+                  "Alanine aminotransferase activity", "Aspartate aminotransferase activity",
+                  "Total serum protein", "Serum albumin concentration", "Reported albumin/globulin ratio",
+                  "Expert label: 1 = Liver Disease, 2 = No Liver Disease"),
+  Units = c("years", "-", rep("mg/dL*", 2), rep("U/L*", 3),
+            rep("g/dL*", 2), "unitless", "-"),
+  Type = c("integer", "factor", rep("numeric", 8), "factor"),
+  stringsAsFactors = FALSE
+)
+measurements <- field_names[dictionary$Type != "factor"]
+variable_label <- function(x, units = TRUE) {
+  index <- match(x, dictionary$Variable)
+  label <- dictionary$Label[index]
+  unit <- dictionary$Units[index]
+  ifelse(is.na(index), x, ifelse(units & !unit %in% c("-", "unitless"),
+                                paste0(label, " (", sub("\\*", "", unit), ")"), label))
+}
+fmt <- function(x, digits = 2) formatC(x, digits = digits, format = "f")
+pct <- function(x, digits = 1) paste0(fmt(100 * x, digits), "%")
+p_display <- function(x) format.pval(x, digits = 3, eps = 1e-16)
+unit_note <- "* Conventional lab units are shown for readability. UCI does not supply assay units or lab reference ranges."
+limitations <- c(
+  "This regional observational sample does not estimate prevalence for India or for the general population.",
+  "Selection and referral could influence the class imbalance. Sex, age, and clinical factors may confound crude associations.",
+  "No patient identifiers or collection dates are provided. Exact duplicates may be separate patients and independence cannot be confirmed.",
+  "Four missing ratios are handled with available observations. Skewed laboratory values and extreme records can influence means.",
+  "The exploratory comparisons are unadjusted and numerous. The additional albumin claim was formulated using the available data.",
+  "The simulation treats the supplied Age records as a finite empirical benchmark. Its sampling is with replacement.",
+  "The reported laboratory patterns are suitable for statistical discussion only. They do not establish diagnostic thresholds."
+)
+
+# Accept the supplied CSV path; return typed data and a reproducible audit.
+prepare_data <- function(path) {
+  raw <- readr::read_csv(path, show_col_types = FALSE, na = c("", "NA", "?"),
+                        col_types = readr::cols(.default = readr::col_double(),
+                                               Age = readr::col_integer(), Gender = readr::col_character(),
+                                               Dataset = readr::col_integer()))
+  stopifnot(identical(names(raw), source_columns))
+  readr::stop_for_problems(raw)
+  data <- raw
+  # Preserve the raw table and use consistent names in the analysis copy.
+  names(data) <- field_names
+  invalid <- setNames(integer(length(field_names)), field_names)
+  # Mark impossible values without removing observations from unrelated analyses.
+  for (v in measurements) {
+    bad <- !is.na(data[[v]]) & (!is.finite(data[[v]]) | data[[v]] < 0)
+    if (v == "age") bad <- bad | (!is.na(data[[v]]) & data[[v]] > 90)
+    invalid[v] <- sum(bad)
+    data[[v]][bad] <- NA
+  }
+  invalid["gender"] <- sum(!is.na(data$gender) & !data$gender %in% c("Female", "Male"))
+  invalid["disease"] <- sum(!is.na(data$disease) & !data$disease %in% 1:2)
+  # Keep disease first so all contrasts have the same direction.
+  data$gender <- factor(data$gender, levels = c("Female", "Male"))
+  data$disease <- factor(data$disease, levels = 1:2, labels = disease_levels)
+  missing <- data.frame(Variable = dictionary$Label, Original = as.integer(colSums(is.na(raw))),
+                        Invalid_recoded = unname(invalid), Cleaned = as.integer(colSums(is.na(data))))
+  audit <- data.frame(
+    Measure = c("Original rows", "Columns including target", "Original missing cells", "Rows with missing fields",
+                "Exact repeats beyond first", "Rows in repeat sets", "Invalid cells recoded NA",
+                "Direct bilirubin above total", "Albumin above total protein", "Rows excluded", "Final rows"),
+    Value = c(nrow(raw), ncol(raw), sum(is.na(raw)), sum(!complete.cases(raw)), sum(duplicated(raw)),
+              sum(duplicated(raw) | duplicated(raw, fromLast = TRUE)), sum(invalid),
+              sum(data$direct_bilirubin > data$total_bilirubin, na.rm = TRUE),
+              sum(data$albumin > data$total_protein, na.rm = TRUE), 0, nrow(data))
+  )
+  list(raw = raw, data = data, audit = audit, missing = missing)
+}
+
+# Summarize one numeric vector, reporting its effective sample size and shape.
+describe <- function(x) {
+  x <- x[is.finite(x)]
+  n <- length(x)
+  if (!n) return(setNames(c(0, rep(NA_real_, 9)),
+                         c("n", "mean", "median", "sd", "min", "q1", "q3", "max", "IQR_flags", "skewness")))
+  q <- quantile(x, c(.25, .75), names = FALSE)
+  spread <- diff(q)
+  s <- sd(x)
+  c(n = n, mean = mean(x), median = median(x), sd = s, min = min(x),
+    q1 = q[1], q3 = q[2], max = max(x),
+    IQR_flags = sum(x < q[1] - 1.5 * spread | x > q[2] + 1.5 * spread),
+    skewness = if (is.finite(s) && s > 0) mean((x - mean(x))^3) / mean((x - mean(x))^2)^1.5 else NA_real_)
+}
+describe_all <- function(data) {
+  result <- as.data.frame(t(vapply(data[measurements], describe, numeric(10))))
+  data.frame(Variable = variable_label(rownames(result)), result, row.names = NULL, check.names = FALSE)
+}
+group_describe <- function(data, value, group = "disease") {
+  vectors <- split(data[[value]], data[[group]], drop = TRUE)
+  if (!length(vectors)) return(data.frame(Group = character(), n = integer()))
+  data.frame(Group = names(vectors),
+             as.data.frame(t(vapply(vectors, describe, numeric(10)))), row.names = NULL)
+}
+disease_distribution <- function(data) {
+  counts <- table(data$disease)
+  data.frame(Group = names(counts), n = as.integer(counts),
+             Proportion = as.numeric(counts) / sum(counts), Percent = as.numeric(counts) * 100 / sum(counts))
+}
+disease_rates <- function(data, group) {
+  subsets <- split(data$disease, data[[group]], drop = TRUE)
+  n <- vapply(subsets, function(x) sum(!is.na(x)), integer(1))
+  cases <- vapply(subsets, function(x) sum(x == disease_levels[1], na.rm = TRUE), integer(1))
+  data.frame(Group = names(n), n = unname(n), Cases = unname(cases),
+             No_disease = unname(n - cases), Proportion = unname(cases / n))
+}
+audit_value <- function(audit, label) audit$Value[match(label, audit$Measure)]
+```
+
+Chart helpers take data and variable names and return ggplot objects. Box plots compare spread and medians. The mean marker shows how extreme values shift the average. Log axes change only the display.
+
+```{r plotting-functions-functions}
+library(ggplot2)
+disease_colors <- c("Liver Disease" = "#087E81", "No Liver Disease" = "#5168AA")
+gender_colors <- c("Female" = "#8251A1", "Male" = "#297099")
+accent <- "#087E81"
+ink <- "#142C42"
+covered_colors <- c("Contains mean" = "#087E81", "Misses mean" = "#B44C36")
+
+chart_theme <- function() {
+  theme_minimal(base_size = 13) +
+    theme(plot.background = element_rect(fill = "white", color = NA),
+          text = element_text(color = ink), axis.text = element_text(color = "#405970"),
+          plot.title = element_text(face = "bold", size = 17, margin = margin(b = 5)),
+          plot.subtitle = element_text(color = "#405970", size = 11, margin = margin(b = 10)),
+          panel.grid.minor = element_blank(), panel.grid.major.x = element_blank(),
+          legend.position = "bottom", legend.title = element_blank(),
+          plot.margin = margin(12, 16, 10, 14))
+}
+group_scales <- function(group) {
+  pal <- switch(group, disease = disease_colors, gender = gender_colors, NULL)
+  if (is.null(pal)) return(list())
+  list(scale_fill_manual(values = pal), scale_color_manual(values = pal))
+}
+group_box <- function(data, value, group = "disease", log_axis = FALSE, title = variable_label(value, FALSE)) {
+  data <- data[complete.cases(data[c(value, group)]), , drop = FALSE]
+  means <- group_describe(data, value, group)
+  p <- ggplot(data, aes(x = .data[[group]], y = .data[[value]], fill = .data[[group]])) +
+    geom_boxplot(width = .55, alpha = .67, outlier.alpha = .40) +
+    geom_point(data = means, aes(x = Group, y = mean), inherit.aes = FALSE,
+               shape = 23, size = 3.8, fill = "#FAD17B", color = ink) +
+    group_scales(group) + guides(fill = "none") + chart_theme() +
+    labs(title = title,
+         subtitle = if (log_axis) "Log display of raw-scale quartiles; diamond = arithmetic mean"
+                    else "Diamond = arithmetic mean; line = median",
+         x = NULL, y = variable_label(value))
+  if (log_axis) p <- p + coord_transform(y = "log10")
+  p
+}
+hist_chart <- function(data, value, bins = 26, title = variable_label(value, FALSE)) {
+  p <- ggplot(data, aes(x = .data[[value]])) +
+    geom_histogram(bins = bins, fill = accent, color = "white", linewidth = .3, na.rm = TRUE) +
+    chart_theme() + labs(title = title, x = variable_label(value), y = "Records")
+  if (any(is.finite(data[[value]]))) p <- p +
+    geom_vline(xintercept = mean(data[[value]], na.rm = TRUE), color = "#A5432D", linetype = "dashed")
+  p
+}
+scatter_chart <- function(data, x, y, group = NULL, log_x = FALSE, log_y = FALSE, trend = FALSE,
+                          title = paste(variable_label(x, FALSE), "and", variable_label(y, FALSE))) {
+  data <- data[complete.cases(data[c(x, y, group)]), , drop = FALSE]
+  if (log_x) data <- data[data[[x]] > 0, , drop = FALSE]
+  if (log_y) data <- data[data[[y]] > 0, , drop = FALSE]
+  p <- ggplot(data, aes(x = .data[[x]], y = .data[[y]]))
+  if (is.null(group)) p <- p + geom_point(alpha = .38, color = accent, size = 1.65)
+  else p <- p + geom_point(aes(color = .data[[group]]), alpha = .46, size = 1.65) + group_scales(group)
+  if (trend && nrow(data) > 2 && length(unique(data[[x]])) > 1) {
+    if (is.null(group)) p <- p + geom_smooth(method = "lm", formula = y ~ x, se = FALSE, color = ink)
+    else p <- p + geom_smooth(aes(color = .data[[group]]), method = "lm", formula = y ~ x, se = FALSE)
+  }
+  if (log_x) p <- p + scale_x_log10()
+  if (log_y) p <- p + scale_y_log10()
+  p + chart_theme() + labs(title = title, x = paste0(variable_label(x), if (log_x) ", log axis"),
+                            y = paste0(variable_label(y), if (log_y) ", log axis"))
+}
+rate_chart <- function(rates, title, subtitle = "Percent within each displayed group", group = NULL) {
+  rates$Group <- factor(rates$Group, levels = unique(rates$Group))
+  p <- ggplot(rates, aes(Group, Proportion))
+  if (is.null(group)) p <- p + geom_col(width = .65, fill = accent)
+  else p <- p + geom_col(aes(fill = Group), width = .65) + group_scales(group) + guides(fill = "none")
+  p + geom_text(aes(label = paste0(pct(Proportion), "\nn=", n)), vjust = -.26, size = 3.2, lineheight = .91) +
+    scale_y_continuous(limits = c(0, 1.12), breaks = seq(0, 1, .25), labels = pct) +
+    chart_theme() + labs(title = title, subtitle = subtitle, x = NULL, y = "Share of records")
+}
+```
+
+explore takes the cleaned records and returns ten named findings. Each combines a summary table, a chart and a short interpretation. Proportions use the denominator within each group.
+
+```{r exploratory-analysis-functions}
+# Each record pairs a computed table and chart with its method and interpretation.
+finding <- function(id, title, method, table, plot, result, rationale, limitation = NULL) {
+  list(id = id, title = title, method = method, table = table, plot = plot,
+       result = result, rationale = rationale, limitation = limitation)
+}
+group_finding <- function(data, id, value, title, group = "disease", log_axis = FALSE, limitation = NULL) {
+  table <- group_describe(data, value, group)
+  text <- paste(paste0(table$Group, " mean ", fmt(table$mean), ", median ", fmt(table$median),
+                       ", SD ", fmt(table$sd), " (n=", table$n, ")"), collapse = ". ")
+  finding(id, title, "Compute arithmetic means, medians and standard deviations with available observations.",
+          table, group_box(data, value, group, log_axis, title), paste0(text, "."),
+          "The box shows the median and central half. A diamond identifies the arithmetic mean.",
+          limitation)
+}
+correlation_row <- function(data, x, y, group = "All records") {
+  keep <- complete.cases(data[c(x, y)])
+  a <- data[[x]][keep]
+  b <- data[[y]][keep]
+  rho <- if (length(a) > 2 && sd(a) > 0 && sd(b) > 0) cor(a, b, method = "spearman") else NA_real_
+  data.frame(Group = group, X = variable_label(x, FALSE), Y = variable_label(y, FALSE),
+             Paired_n = length(a), Spearman_rho = rho)
+}
+rho_text <- function(x) paste0("Spearman rho = ", fmt(x$Spearman_rho, 3), " (n=", x$Paired_n, ")")
+gender_text <- function(x) {
+  paste(paste0(x$Group, ": ", x$Cases, "/", x$n, " (", pct(x$Proportion), ")"), collapse = ". ")
+}
+
+explore <- function(data) {
+  e <- list(
+    group_finding(data, "1.1", "total_bilirubin", "Mean total bilirubin by disease status", log_axis = TRUE),
+    group_finding(data, "1.2", "age", "Mean age by disease status"),
+    group_finding(data, "1.3", "alt", "Mean ALT by disease status", log_axis = TRUE),
+    group_finding(data, "1.4", "albumin", "Mean albumin by disease status"))
+  rate <- disease_distribution(data)
+  e[[5]] <- finding("1.5", "Liver disease share in the sample", "Divide each diagnosis count by the number of records with a diagnosis.",
+                    rate, rate_chart(rate, "Recorded disease status", "Denominator: all displayed records", "disease"),
+                    paste0(paste(paste0(rate$Group, ": ", rate$n, "/", sum(rate$n), " (", pct(rate$Proportion), ")"), collapse = ". "), "."),
+                    "Bars display class proportions on the same baseline.")
+  albumin <- as.data.frame(t(describe(data$albumin)))
+  e[[6]] <- finding("1.6", "Distribution of albumin", "Summarize location, spread, quartiles and IQR flags.",
+                    albumin, hist_chart(data, "albumin", 24, "Albumin among all records"),
+                    sprintf("Mean %s, median %s, SD %s, central half %s to %s (n=%d).",
+                            fmt(albumin$mean), fmt(albumin$median), fmt(albumin$sd), fmt(albumin$q1), fmt(albumin$q3), albumin$n),
+                    "A histogram shows the frequency and shape. The reference line marks the mean.")
+  e[[7]] <- group_finding(data, "1.7", "ag_ratio", "Albumin-to-globulin ratio by disease status")
+  gender <- disease_rates(data, "gender")
+  e[[8]] <- finding("1.8", "Gender and recorded liver disease", "Divide by the number of records within each gender.",
+                    gender, rate_chart(gender, "Liver disease within each gender", group = "gender"),
+                    paste0(gender_text(gender), "."), "Within-group bars account for unequal gender counts.")
+  enzymes <- correlation_row(data, "alt", "ast")
+  e[[9]] <- finding("1.9", "Association between ALT and AST", "Spearman rank correlation is less sensitive to extreme magnitudes than Pearson correlation.",
+                    enzymes, scatter_chart(data, "alt", "ast", log_x = TRUE, log_y = TRUE),
+                    paste0("The association is positive. ", rho_text(enzymes), "."),
+                    "A log-scaled scatter plot makes the crowded low-value region visible while retaining extreme measurements.")
+  trends <- do.call(rbind, lapply(split(data, data$disease, drop = TRUE), function(d)
+    correlation_row(d, "age", "albumin", as.character(d$disease[1]))))
+  e[[10]] <- finding("1.10", "Age and albumin by disease status", "Show straight-line descriptive trends and report rank correlation by disease status.",
+                     trends, scatter_chart(data, "age", "albumin", "disease", trend = TRUE,
+                                           title = "Age and albumin by disease status"),
+                     paste0(paste(paste0(trends$Group, ": ", rho_text(trends)), collapse = ". "), "."),
+                     "Separate colors and fitted lines reveal the direction and degree of overlap.")
+  setNames(e, vapply(e, function(x) x$id, ""))
+}
+```
+
+research takes the same records and returns ten paired or stratified comparisons. Spearman correlations use complete pairs. The bilirubin bands include their upper endpoint, so ties stay together.
+
+```{r statistical-analysis-functions}
+paired_finding <- function(data, id, title, x, y, limitation, log_x = FALSE, log_y = FALSE, trend = TRUE) {
+  result <- correlation_row(data, x, y)
+  finding(id, title, "Use Spearman rank correlation on complete pairs.",
+          result, scatter_chart(data, x, y, log_x = log_x, log_y = log_y, trend = trend),
+          paste0(rho_text(result), "."), "The scatter shows the spread of pairs and the direction of the relationship.", limitation)
+}
+
+research <- function(data) {
+  q <- vector("list", 10)
+  b <- data
+  boundaries <- unique(as.numeric(quantile(b$total_bilirubin, c(.25, .5, .75), na.rm = TRUE)))
+  intervals <- cut(b$total_bilirubin, c(-Inf, boundaries, Inf), include.lowest = TRUE)
+  b$bilirubin_band <- factor(intervals, labels = c(
+    paste0("<= ", boundaries[1]), paste0(head(boundaries, -1), " to ", tail(boundaries, -1)),
+    paste0("> ", tail(boundaries, 1))))
+  tab <- disease_rates(b, "bilirubin_band")
+  q[[1]] <- finding("2.1.1", "Is higher total bilirubin associated with liver disease?",
+                    "Split measured values at sample quartiles; boundary ties stay in the lower band. Compare within-band disease proportions.",
+                    tab, rate_chart(tab, "Liver disease share by total bilirubin", "Sample quartile bands (mg/dL)"),
+                    sprintf("Disease share was %s (n=%d) in the lowest band and %s (n=%d) in the highest band.",
+                            pct(tab$Proportion[1]), tab$n[1], pct(tail(tab$Proportion, 1)), tail(tab$n, 1)),
+                    "A shared percentage scale shows how the recorded label changes across ordered bands.",
+                    "Bands describe these data. Bilirubin may also have informed the recorded disease label.")
+  full <- correlation_row(data, "direct_bilirubin", "alp", "All available pairs")
+  consistent <- dplyr::filter(data, direct_bilirubin <= total_bilirubin)
+  check <- correlation_row(consistent, "direct_bilirubin", "alp", "Exclude direct above total")
+  q[[2]] <- finding("2.1.2", "Do direct bilirubin and alkaline phosphatase rise together?",
+                    "Use Spearman correlation. Repeat after excluding records with reported direct bilirubin above total.",
+                    rbind(full, check), scatter_chart(data, "direct_bilirubin", "alp", log_x = TRUE, log_y = TRUE),
+                    paste0("All pairs: ", rho_text(full), ". Consistency check: ", rho_text(check), "."),
+                    "Log axes reveal the dense region and the high-end variation.",
+                    "A positive rank relationship does not imply that every high direct bilirubin value co-occurs with high ALP.")
+  gender <- disease_rates(data, "gender")
+  male <- gender$Proportion[gender$Group == "Male"]
+  female <- gender$Proportion[gender$Group == "Female"]
+  q[[3]] <- finding("2.1.3", "Is recorded liver disease more frequent among male patients?",
+                    "Compare within-gender proportions, absolute percentage-point difference and crude prevalence ratio.",
+                    transform(gender, Male_minus_female_pp = c(NA, 100 * (male - female)),
+                              Male_to_female_ratio = c(NA, male / female)),
+                    rate_chart(gender, "Recorded disease by gender", group = "gender"),
+                    sprintf("Male %s versus female %s, a difference of %s percentage points (ratio %s).",
+                            pct(male), pct(female), fmt(100 * (male - female), 1), fmt(male / female)),
+                    "The percentage denominator is each gender's sample size.",
+                    "The figures are crude sample prevalence. Age, clinical factors and selection could influence the difference.")
+  age <- rbind(correlation_row(data, "age", "albumin"), correlation_row(data, "age", "total_protein"))
+  long <- tidyr::pivot_longer(data[c("age", "albumin", "total_protein")], -age,
+                              names_to = "Measure", values_to = "Value")
+  long$Measure <- variable_label(long$Measure, FALSE)
+  plot <- ggplot(long, aes(age, Value)) + geom_point(color = accent, alpha = .28, size = 1.2) +
+    geom_smooth(method = "lm", formula = y ~ x, se = FALSE, color = ink) +
+    facet_wrap(~ Measure, scales = "free_y") + chart_theme() +
+    labs(title = "Age, albumin and total protein", x = "Age (years)", y = "Concentration (g/dL)")
+  q[[4]] <- finding("2.1.4", "Do albumin and total protein tend to be lower at older ages?",
+                    "Estimate separate Spearman correlations using complete age-marker pairs.", age, plot,
+                    paste0("Albumin: ", rho_text(age[1, ]), ". Total protein: ", rho_text(age[2, ]), "."),
+                    "Small multiples show the directions and dispersion on separate concentration scales.",
+                    "Age is top-coded at 90. Cross-sectional associations cannot describe within-person changes over time.")
+  p <- data[complete.cases(data[c("total_bilirubin", "alt", "albumin", "age", "ast", "disease")]), ]
+  cutoffs <- vapply(p[c("total_bilirubin", "alt", "albumin")], median, numeric(1))
+  high_b <- p$total_bilirubin > cutoffs[1]
+  high_a <- p$alt > cutoffs[2]
+  lower_alb <- p$albumin <= cutoffs[3]
+  # Four disjoint groups make denominators and overlap explicit.
+  p$profile <- factor(ifelse(high_b & high_a & lower_alb, "High TB + ALT\nLower albumin",
+                      ifelse(high_b & high_a, "High TB + ALT\nHigher albumin",
+                      ifelse(high_b | high_a, "One high\nmarker", "Neither\nhigh"))),
+                      levels = c("Neither\nhigh", "One high\nmarker", "High TB + ALT\nHigher albumin",
+                                 "High TB + ALT\nLower albumin"))
+  profiles <- disease_rates(p, "profile")
+  profiles$Median_age <- as.numeric(tapply(p$age, p$profile, median))
+  profiles$Median_AST <- as.numeric(tapply(p$ast, p$profile, median))
+  q[[5]] <- finding("2.1.5", "Which multivariable laboratory profiles are common?",
+                    sprintf("Define disjoint groups using sample medians: TB > %s, ALT > %s and albumin <= %s. Summarize age and AST within profiles.",
+                            fmt(cutoffs[1]), fmt(cutoffs[2]), fmt(cutoffs[3])),
+                    profiles, rate_chart(profiles, "Observed disease in four lab profiles", "TB = total bilirubin; counts below each percentage"),
+                    sprintf("The joint high-TB/high-ALT and lower-albumin group held %d records with %s recorded disease. The neither-high group held %d with %s.",
+                            tail(profiles$n, 1), pct(tail(profiles$Proportion, 1)), profiles$n[1], pct(profiles$Proportion[1])),
+                    "A four-group comparison shows overlap of the marker patterns and displays each group size.",
+                    "Median thresholds describe this dataset. Clinical cutoffs and prospective validation are outside this study.")
+  q[[6]] <- paired_finding(data, "2.2.1", "Does ALT tend to vary with age?", "age", "alt",
+                           "Age is top-coded and the comparison is unadjusted.", log_y = TRUE)
+  q[[7]] <- paired_finding(data, "2.2.2", "How is albumin related to total protein?", "albumin", "total_protein",
+                           "Albumin contributes to total protein, giving this association a part-whole component.")
+  q[[8]] <- group_finding(data, "2.2.3", "ast", "Do AST levels differ by recorded gender?", "gender", TRUE,
+                          "The means are tail-sensitive. Case mix, age and other clinical factors may differ by gender.")
+  q[[9]] <- group_finding(data, "2.2.4", "alp", "Does alkaline phosphatase differ by disease status?", "disease", TRUE,
+                          "Extreme measurements influence arithmetic means and group distributions overlap.")
+  ages <- data
+  ages$Age_band <- cut(ages$age, c(-Inf, 35, 55, Inf), right = FALSE, labels = c("Under 35", "35-54", "55 and older"))
+  by_age <- do.call(rbind, lapply(split(ages, ages$Age_band), function(z) {
+    out <- disease_rates(z, "gender")
+    out$Age_band <- z$Age_band[1]
+    out
+  }))
+  dodge <- position_dodge(width = .75)
+  plot <- ggplot(by_age, aes(Age_band, Proportion, fill = Group)) +
+    geom_col(position = dodge, width = .67) +
+    geom_text(aes(label = paste0(pct(Proportion, 0), "\nn=", n)), position = dodge,
+              vjust = -.25, size = 3.1, lineheight = .9) + group_scales("gender") +
+    scale_y_continuous(limits = c(0, 1.1), breaks = seq(0, 1, .25), labels = pct) +
+    chart_theme() + labs(title = "Recorded liver disease across age and gender", x = "Age band", y = "Within-group share")
+  idx <- which.max(by_age$Proportion)
+  q[[10]] <- finding("2.2.5", "How does the disease share vary across age and gender groups?",
+                     "Cross-tabulate three round age bands with recorded gender and calculate within-cell proportions.",
+                     by_age, plot,
+                     sprintf("The highest share was %s among %s records aged %s (n=%d).",
+                             pct(by_age$Proportion[idx]), tolower(by_age$Group[idx]),
+                             by_age$Age_band[idx], by_age$n[idx]),
+                     "Paired bars show where crude gender differences vary by age band.",
+                     "Small cells and multiple comparisons may give unstable contrasts. This is a descriptive stratification.")
+  setNames(q, vapply(q, function(x) x$id, ""))
+}
+```
+
+official_tests takes the cleaned rows and returns two Welch comparisons, group summaries and sensitivity checks. The box plots show overlap. The reference curves locate the observed statistic relative to both rejection regions.
+
+```{r hypothesis-testing-functions}
+# Compare the first group with the second using the Welch approximation.
+welch_test <- function(data, value, group = "disease", alpha = .05, alternative = "two.sided") {
+  stopifnot(value %in% measurements, group %in% c("gender", "disease"),
+            is.finite(alpha), alpha > 0, alpha < 1,
+            alternative %in% c("two.sided", "greater", "less"))
+  split_data <- split(data[[value]], data[[group]], drop = TRUE)
+  vectors <- lapply(split_data, function(x) x[is.finite(x)])
+  if (length(vectors) != 2 || any(lengths(vectors) < 2)) stop("Two groups with at least two valid values each are required.")
+  test <- t.test(vectors[[1]], vectors[[2]], alternative = alternative, var.equal = FALSE,
+                 conf.level = 1 - alpha)
+  summary <- group_describe(data, value, group)
+  crit <- switch(alternative, two.sided = qt(c(alpha / 2, 1 - alpha / 2), test$parameter),
+                 less = c(qt(alpha, test$parameter), Inf), greater = c(-Inf, qt(1 - alpha, test$parameter)))
+  contrast <- paste(summary$Group, collapse = " minus ")
+  null_sign <- switch(alternative, two.sided = "=", greater = "<=", less = ">=")
+  alt_sign <- switch(alternative, two.sided = "!=", greater = ">", less = "<")
+  tab <- data.frame(Measure = variable_label(value, FALSE), Contrast = contrast,
+                    Group_A = summary$Group[1], Group_B = summary$Group[2],
+                    n_A = summary$n[1], n_B = summary$n[2], Mean_A = summary$mean[1], Mean_B = summary$mean[2],
+                    SD_A = summary$sd[1], SD_B = summary$sd[2], Difference = diff(rev(summary$mean)),
+                    t = unname(test$statistic), df = unname(test$parameter), P_value = test$p.value,
+                    CI_lower = test$conf.int[1], CI_upper = test$conf.int[2], Alpha = alpha,
+                    Critical_left = unname(crit[1]), Critical_right = unname(crit[2]),
+                    Decision = if (test$p.value < alpha) "Reject H0" else "Fail to reject H0")
+  result <- sprintf("%s. %s = %s, %s CI [%s, %s]. Welch t(%s) = %s, p = %s.",
+                    tab$Decision, tab$Contrast, fmt(tab$Difference, 3), pct(1 - alpha, 0),
+                    fmt(tab$CI_lower, 3), fmt(tab$CI_upper, 3), fmt(tab$df, 1), fmt(tab$t, 3), p_display(tab$P_value))
+  list(table = tab, groups = summary, alternative = alternative, critical = crit,
+       H0 = paste("H0: mean difference", null_sign, "0"),
+       H1 = paste("H1: mean difference", alt_sign, "0"),
+       result = result)
+}
+
+null_plot <- function(test, stage = 3L) {
+  tab <- test$table
+  pos <- seq(min(-4, tab$t - .7, test$critical[is.finite(test$critical)] - .4),
+             max(4, tab$t + .7, test$critical[is.finite(test$critical)] + .4), length.out = 1500)
+  curve <- data.frame(t = pos, Density = dt(pos, tab$df))
+  threshold <- test$critical
+  left <- curve[curve$t <= threshold[1], ]
+  right <- curve[curve$t >= threshold[2], ]
+  p_left <- switch(test$alternative, "two.sided" = -abs(tab$t), "less" = tab$t, "greater" = -Inf)
+  p_right <- switch(test$alternative, "two.sided" = abs(tab$t), "less" = Inf, "greater" = tab$t)
+  p <- ggplot(curve, aes(t, Density))
+  if (stage >= 2) {
+    p <- p + geom_area(data = left, fill = "#DB8570", alpha = .6) +
+      geom_area(data = right, fill = "#DB8570", alpha = .6) +
+      geom_vline(xintercept = threshold[is.finite(threshold)], color = "#9B3E2C", linetype = 2)
+  }
+  if (stage >= 3) {
+    p <- p + geom_area(data = subset(curve, t <= p_left), fill = "#397FBC", alpha = .65) +
+      geom_area(data = subset(curve, t >= p_right), fill = "#397FBC", alpha = .65) +
+      geom_vline(xintercept = tab$t, color = "#195286", linewidth = .9)
+  }
+  p + geom_line(color = ink, linewidth = .8) + chart_theme() +
+    labs(title = paste(tab$Measure, "- Welch reference distribution"),
+         subtitle = switch(as.character(stage), "1" = "1. Reference t curve under H0",
+                           "2" = "2. Dashed boundaries and coral rejection regions",
+                           paste0("Coral: rejection regions  |  Blue: p-value tails and observed t = ", fmt(tab$t))),
+         x = paste0("t statistic (df = ", fmt(tab$df, 1), ")"), y = "Density")
+}
+
+official_tests <- function(data) {
+  results <- list()
+  for (v in c("total_bilirubin", "albumin")) {
+    result <- welch_test(data, v)
+    clean_pairs <- data[!duplicated(data), , drop = FALSE]
+    dedup <- welch_test(clean_pairs, v)
+    groups <- split(data[[v]], data$disease)
+    rank <- wilcox.test(groups[[1]], groups[[2]], exact = FALSE)
+    result$sensitivity <- data.frame(
+      Analysis = c("Welch full sample", "Welch excluding exact repeats", "Wilcoxon rank-sum"),
+      Effect = c(result$table$Difference, dedup$table$Difference, NA_real_),
+      P_value = c(result$table$P_value, dedup$table$P_value, rank$p.value))
+    result$plot <- null_plot(result)
+    result$distribution <- group_box(data, v, log_axis = v == "total_bilirubin")
+    result$interpretation <- if (result$table$P_value < result$table$Alpha)
+      paste("The observed data support a difference in mean", tolower(result$table$Measure),
+            "under the independent-group assumptions.") else
+      paste("The observed data provide insufficient evidence of a mean difference in", tolower(result$table$Measure), ".")
+    results[[v]] <- result
+  }
+  setNames(results, c("3.1", "3.2"))
+}
+```
+
+official_simulations takes the recorded ages and the fixed design. Each column of the draw matrix is an independent sample. The interval plots show which intervals cross the reference mean. The comparison charts separate precision, sampling variability and coverage.
+
+```{r simulation-functions}
+official_design <- data.frame(
+  ID = c("4.1", "4.2", "4.3"), Size = c(15L, 100L, 10L),
+  Repetitions = c(25L, 25L, 20L), Seed = c(30701L, 30702L, 30703L)
+)
+
+# Sample independently with replacement; each column is one complete precomputed draw.
+simulate_intervals <- function(population, size, repetitions, confidence = .95, seed = 30701L) {
+  pool <- population[is.finite(population)]
+  stopifnot(length(pool) >= 2, size >= 2, size == as.integer(size), repetitions >= 1,
+            repetitions == as.integer(repetitions), confidence > 0, confidence < 1,
+            is.finite(seed), seed >= 0, seed <= .Machine$integer.max, seed == as.integer(seed))
+  draws <- withr::with_seed(seed,
+    matrix(pool[sample.int(length(pool), size * repetitions, replace = TRUE)], nrow = size))
+  estimate <- colMeans(draws)
+  s <- apply(draws, 2, sd)
+  error <- s / sqrt(size)
+  critical <- qt((1 + confidence) / 2, df = size - 1)
+  lower <- estimate - critical * error
+  upper <- estimate + critical * error
+  target <- mean(pool)
+  table <- data.frame(Sample = seq_len(repetitions), Size = size, Mean = estimate,
+                      SD = s, SE = error, Critical_t = critical, Lower = lower, Upper = upper,
+                      Width = upper - lower, Contains = lower <= target & target <= upper)
+  list(pool = pool, draws = draws, table = table, target = target, confidence = confidence, seed = seed)
+}
+official_simulations <- function(data) {
+  setNames(lapply(seq_len(nrow(official_design)), function(i) {
+    x <- official_design[i, ]
+    simulate_intervals(data$age, x$Size, x$Repetitions, .95, x$Seed)
+  }), official_design$ID)
+}
+summarize_simulations <- function(sims) {
+  do.call(rbind, lapply(names(sims), function(id) {
+    x <- sims[[id]]
+    t <- x$table
+    data.frame(Experiment = id, Size = t$Size[1], Repetitions = nrow(t), Covered = sum(t$Contains),
+               Coverage = mean(t$Contains), Confidence = x$confidence, Mean_width = mean(t$Width),
+               Mean_of_means = mean(t$Mean), SD_of_means = sd(t$Mean),
+               Population_mean = x$target, Seed = x$seed)
+  }))
+}
+ci_plot <- function(sim, index = nrow(sim$table), variable = "age") {
+  t <- head(sim$table, index)
+  t$Coverage <- ifelse(t$Contains, "Contains mean", "Misses mean")
+  ggplot(t, aes(Mean, Sample, color = Coverage)) +
+    geom_vline(xintercept = sim$target, color = ink, linetype = 2, linewidth = .64) +
+    geom_segment(aes(x = Lower, xend = Upper, yend = Sample), linewidth = .9) +
+    geom_point(size = 2) + scale_color_manual(values = covered_colors) +
+    coord_cartesian(xlim = range(c(sim$table$Lower, sim$table$Upper, sim$target)),
+                    ylim = c(.5, nrow(sim$table) + .5)) + chart_theme() +
+    labs(title = paste0(pct(sim$confidence, 0), " confidence intervals for the mean"),
+         subtitle = paste0("n = ", t$Size[1], " per draw; reference mean = ", fmt(sim$target, 3)),
+         x = variable_label(variable), y = "Sample number")
+}
+simulation_comparisons <- function(sims, variable = "age") {
+  summary <- summarize_simulations(sims)
+  summary$Sample_size <- factor(summary$Size, levels = sort(unique(summary$Size)))
+  summary$Coverage_label <- paste0(summary$Covered, "/", summary$Repetitions)
+  coverage <- ggplot(summary, aes(Sample_size, Coverage)) + geom_col(fill = accent, width = .63) +
+    geom_hline(yintercept = summary$Confidence[1], color = "#9B3E2C", linetype = 2) +
+    geom_text(aes(label = Coverage_label), nudge_y = -.04, color = "white", size = 4) +
+    scale_y_continuous(limits = c(0, 1.04), breaks = seq(0, 1, .25), labels = pct) + chart_theme() +
+    labs(title = "Observed interval coverage", subtitle = "Dashed line shows the nominal confidence level",
+         x = "Sample size", y = "Fraction containing the mean")
+  width <- ggplot(summary, aes(Sample_size, Mean_width)) + geom_col(fill = accent, width = .63) +
+    geom_text(aes(label = fmt(Mean_width)), vjust = -.4, color = ink, size = 4) +
+    scale_y_continuous(expand = expansion(mult = c(0, .17))) + chart_theme() +
+    labs(title = "Average interval width by sample size", x = "Sample size", y = variable_label(variable))
+  means <- do.call(rbind, lapply(sims, function(s) s$table))
+  means$Sample_size <- factor(means$Size, levels = sort(unique(means$Size)))
+  means_plot <- ggplot(means, aes(Sample_size, Mean)) +
+    geom_hline(yintercept = sims[[1]]$target, linetype = 2, color = "#9B3E2C") +
+    geom_boxplot(outlier.shape = NA, width = .47, fill = "#C7E8E7") +
+    geom_point(position = position_jitter(width = .12, height = 0, seed = 307), alpha = .65, color = accent) +
+    chart_theme() + labs(title = "Distribution of sample means", x = "Sample size", y = variable_label(variable))
+  list(coverage = coverage, interval_width = width, sample_means = means_plot)
+}
 ```
 
 ## Data loading
 
 ```{r load-data}
-# load_project(root) reads the supplied CSV and returns raw data, cleaned data and diagnostics.
-prepared <- load_project(root)
+# Parse the frozen course data so the notebook also works outside the repository.
+prepared <- prepare_data(course_csv)
 data <- prepared$data
 str(prepared$raw)
 head(prepared$raw, 4)
@@ -107,12 +1254,16 @@ findings <- research(data)
 
 ### 1.1 Total bilirubin
 
+**Interpretation.** The disease group averaged 4.16 versus 1.14. The medians were much closer at 1.40 and 0.80. A long upper tail drives part of the mean gap.
+
 ```{r task-1-1, results='asis'}
 result <- exploratory[["1.1"]]
 show_finding(result)
 ```
 
 ### 1.2 Age
+
+**Interpretation.** The disease group averaged 4.91 years older. Both groups span a wide range of ages, so the difference alone tells us little about an individual.
 
 ```{r task-1-2, results='asis'}
 result <- exploratory[["1.2"]]
@@ -121,12 +1272,16 @@ show_finding(result)
 
 ### 1.3 ALT
 
+**Interpretation.** Mean ALT was almost three times as high in the disease group. The smaller median gap of 41 versus 27 shows how strongly the upper tail affects the mean.
+
 ```{r task-1-3, results='asis'}
 result <- exploratory[["1.3"]]
 show_finding(result)
 ```
 
 ### 1.4 Albumin
+
+**Interpretation.** Mean albumin was 0.28 lower in the disease group. The middle halves of both distributions overlap.
 
 ```{r task-1-4, results='asis'}
 result <- exploratory[["1.4"]]
@@ -135,12 +1290,16 @@ show_finding(result)
 
 ### 1.5 Disease share
 
+**Interpretation.** About seven in ten records carried the disease label. The sampling process limits this percentage to the study records.
+
 ```{r task-1-5, results='asis'}
 result <- exploratory[["1.5"]]
 show_finding(result)
 ```
 
 ### 1.6 Albumin distribution
+
+**Interpretation.** The central half of albumin values lies between 2.6 and 3.8. The mean and median differ by only 0.04, consistent with the near-zero skewness.
 
 ```{r task-1-6, results='asis'}
 result <- exploratory[["1.6"]]
@@ -149,12 +1308,16 @@ show_finding(result)
 
 ### 1.7 Albumin-to-globulin ratio
 
+**Interpretation.** The disease group had a lower median ratio (0.90 versus 1.00). Two missing ratios in each group leave 579 observations.
+
 ```{r task-1-7, results='asis'}
 result <- exploratory[["1.7"]]
 show_finding(result)
 ```
 
 ### 1.8 Gender and disease
+
+**Interpretation.** The recorded disease share was 8.68 percentage points higher among men. Within-group percentages account for the unequal group sizes.
 
 ```{r task-1-8, results='asis'}
 result <- exploratory[["1.8"]]
@@ -163,12 +1326,16 @@ show_finding(result)
 
 ### 1.9 ALT and AST
 
+**Interpretation.** ALT and AST tend to rise together. Rank correlation captures this pattern while limiting the influence of the largest measurements.
+
 ```{r task-1-9, results='asis'}
 result <- exploratory[["1.9"]]
 show_finding(result)
 ```
 
 ### 1.10 Age and albumin
+
+**Interpretation.** Albumin tended to be lower at older ages in both groups. The association was modest in each group, and the data do not track patients over time.
 
 ```{r task-1-10, results='asis'}
 result <- exploratory[["1.10"]]
@@ -180,12 +1347,16 @@ show_finding(result)
 
 ### 2.1.1 Total bilirubin and liver disease
 
+**Interpretation.** Recorded disease rose from 129 of 220 in the lowest band to 136 of 144 in the highest. The bands describe this sample and have no established diagnostic meaning.
+
 ```{r task-2-1-1, results='asis'}
 result <- findings[["2.1.1"]]
 show_finding(result)
 ```
 
 ### 2.1.2 Direct bilirubin and alkaline phosphatase
+
+**Interpretation.** Direct bilirubin and ALP showed a moderate positive association. Excluding the three inconsistent records changed the correlation by less than 0.001.
 
 ```{r task-2-1-2, results='asis'}
 result <- findings[["2.1.2"]]
@@ -194,6 +1365,8 @@ show_finding(result)
 
 ### 2.1.3 Gender and liver disease
 
+**Interpretation.** The male-to-female ratio of recorded disease proportions was 1.13. Differences in age or selection could contribute to the gap.
+
 ```{r task-2-1-3, results='asis'}
 result <- findings[["2.1.3"]]
 show_finding(result)
@@ -201,12 +1374,16 @@ show_finding(result)
 
 ### 2.1.4 Age and protein concentrations
 
+**Interpretation.** Both correlations were negative. The association with age was stronger for albumin than for total protein.
+
 ```{r task-2-1-4, results='asis'}
 result <- findings[["2.1.4"]]
 show_finding(result)
 ```
 
 ### 2.1.5 Multivariable profiles
+
+**Interpretation.** Of the 121 records with both markers above their medians and albumin at or below its median, 110 had the disease label. This profile captured only 110 of 416 disease records.
 
 ```{r task-2-1-5, results='asis'}
 result <- findings[["2.1.5"]]
@@ -218,12 +1395,16 @@ show_finding(result)
 
 ### 2.2.1 Age and ALT
 
+**Interpretation.** Age alone showed little consistent association with ALT despite the large ALT difference between disease groups.
+
 ```{r task-2-2-1, results='asis'}
 result <- findings[["2.2.1"]]
 show_finding(result)
 ```
 
 ### 2.2.2 Albumin and total protein
+
+**Interpretation.** Albumin is a component of total protein. That shared measurement helps explain the strong positive association.
 
 ```{r task-2-2-2, results='asis'}
 result <- findings[["2.2.2"]]
@@ -232,6 +1413,8 @@ show_finding(result)
 
 ### 2.2.3 AST by gender
 
+**Interpretation.** Median AST was 46 among men and 30 among women. Large upper tails in both groups make the median a useful comparison.
+
 ```{r task-2-2-3, results='asis'}
 result <- findings[["2.2.3"]]
 show_finding(result)
@@ -239,12 +1422,16 @@ show_finding(result)
 
 ### 2.2.4 Alkaline phosphatase by outcome
 
+**Interpretation.** Median ALP was 229 in the disease group versus 186 in the comparison group. Overlapping quartiles limit separation.
+
 ```{r task-2-2-4, results='asis'}
 result <- findings[["2.2.4"]]
 show_finding(result)
 ```
 
 ### 2.2.5 Age and gender groups
+
+**Interpretation.** The male disease share was higher in every age band. The widest gap occurred at age 55 or older, where the female group included only 30 records.
 
 ```{r task-2-2-5, results='asis'}
 result <- findings[["2.2.5"]]
@@ -266,17 +1453,23 @@ show_test <- function(test) {
   cat("\n\n", test$result, "\n\n", test$interpretation, "\n\n", sep = "")
   print(test$distribution)
   print(test$plot)
-  print(knitr::kable(test$sensitivity))
+  sensitivity <- test$sensitivity
+  sensitivity$P_value <- sprintf("%.3e", sensitivity$P_value)
+  print(knitr::kable(sensitivity))
 }
 ```
  
 ### 3.1 Total bilirubin
+
+**Interpretation.** The 95% interval for the mean difference lies entirely above zero. Excluding exact repeats leaves the estimated gap positive at 3.105.
 
 ```{r test-bilirubin, results='asis'}
 show_test(tests[["3.1"]])
 ```
 
 ### 3.2 Albumin
+
+**Interpretation.** The 95% interval lies entirely below zero. Removing exact repeats changes the estimate from -0.284 to -0.293. This second claim is exploratory.
 
 ```{r test-albumin, results='asis'}
 show_test(tests[["3.2"]])
@@ -299,6 +1492,8 @@ hist_chart(data, "age", 23, "Empirical Age distribution")
 
 ### 4.1 25 draws of size 15
 
+**Interpretation.** The reference age is 44.746 years. At n = 15, 23 of 25 intervals covered it (92%). Mean width was 16.65 years. The two misses illustrate sampling variability.
+
 ```{r simulation-1}
 simulation <- sims[["4.1"]]
 stopifnot(nrow(simulation$table) == 25)
@@ -308,6 +1503,8 @@ ci_plot(simulation)
 
 ### 4.2 25 draws of size 100
 
+**Interpretation.** At n = 100, 25 of 25 intervals covered the mean, two more than at n = 15. Mean width fell from 16.65 to 6.50 years, a 61% reduction. A perfect run of 25 intervals does not guarantee future coverage.
+
 ```{r simulation-2}
 simulation <- sims[["4.2"]]
 stopifnot(nrow(simulation$table) == 25)
@@ -316,6 +1513,8 @@ ci_plot(simulation)
 ```
 
 ### 4.3 20 draws of size 10
+
+**Interpretation.** At n = 10, 18 of 20 intervals covered the mean (90%). Mean width was 21.55 years. The sample means varied more at n = 10 than at n = 100 (SD 6.91 versus 1.28 years). Each miss changes the observed percentage by five points in this run.
 
 ```{r simulation-3}
 simulation <- sims[["4.3"]]
